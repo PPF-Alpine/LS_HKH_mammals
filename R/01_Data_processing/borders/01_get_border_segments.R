@@ -8,68 +8,44 @@ library(ggplot2)
 library(units)
 library(lwgeom)
 
-# cut borders in 50 km segments
-source(here::here("R/00_Config_file_HKH.R"))
+# get the full border length natural earth/ GADM and cut in 100km long pieces --> check out github code 
+
+
+
 #---------------------------------------------#
-# get the hkh national borders
+# cut by HKH boundary
 #---------------------------------------------#
+
+border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs.shp"))
 species_richness_total<-rast(paste0(data_storage_path, "Datasets/species_list/species_richness/HKH_species_richness_TOTAL.tif"))
-plot(species_richness_total)
 
-# get the hkh national borders for plots
+# raster CRS
+border <- st_transform(border, terra::crs(species_richness_total))
 
-borders <- ne_countries(scale = "medium", returnclass = "sf")
-hkh_countries <- c("Afghanistan", "Pakistan", "India", "Nepal", "Bhutan", "China", "Myanmar", "Bangladesh","Kashmir")
+# create study-area polygon 
+study_area <- species_richness_total
+study_area[!is.na(study_area)] <- 1
 
-borders <- borders[borders$name %in% hkh_countries, ]
+study_area_poly <- terra::as.polygons(
+  study_area,
+  dissolve = TRUE,
+  na.rm = TRUE
+)
 
-# keep attributes, not geometry only
-borders_vect <- vect(borders)
+study_area_sf <- st_as_sf(study_area_poly) |>
+  st_make_valid()
 
-# crop borders to raster extent
-borders_hkh <- crop(borders_vect, species_richness_total)
-borders_hkh_sf <- sf::st_as_sf(borders_hkh)
+study_area_sf_buf <- st_buffer(study_area_sf, dist = 50000)
 
-borders_hkh_sf <- borders_hkh_sf |>
-  st_make_valid() |>
-  st_cast("MULTILINESTRING", warn = FALSE) |>
-  st_cast("LINESTRING", warn = FALSE)
-
-borders_hkh_sf <- st_transform(borders_hkh_sf, 8857)
-
-
-#---------------------------------------------#
-# get the segments
-#---------------------------------------------#
-border_segments <- map_dfr(seq_len(nrow(borders_hkh_sf)), function(i) {
-  
-  segs <- split_line_100km(
-    borders_hkh_sf$geometry[i],
-    segment_length = 100000
-  )
-  
-  segs$border_id <- borders_hkh_sf$adm0_a3[i]   # or $name[i]
-  segs
-})
-
-
-#---------------------------------------------#
-# inspect
-#---------------------------------------------#
-border_segments$seg_id <- seq_len(nrow(border_segments))
-border_segments$len_km  <- as.numeric(st_length(border_segments)) / 1000
-
-
-summary(border_segments$len_km)
-
-
-plot(border_segments)
-#---------------------------------------------#
-# safe
-#---------------------------------------------#
+# clip borders
+borders_hkh_sf <- st_intersection(
+  st_make_valid(border),
+  study_area_sf_buf
+)
+plot(st_geometry(borders_hkh_sf))
 
 sf::st_write(
-  border_segments,
-  paste0(data_storage_path, "Datasets/protected_areas/borders_segments_100.shp"),
+  borders_hkh_sf,
+  paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs_HKH.gpkg"),
   delete_layer = TRUE
 )

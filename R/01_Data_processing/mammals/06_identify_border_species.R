@@ -1,6 +1,10 @@
 
-
+#---------------------------------------------#
 # identify border species 
+#---------------------------------------------#
+
+
+# 
 library(sf)
 library(terra)
 library(dplyr)
@@ -15,9 +19,10 @@ source(here::here("R/00_Config_file.R"))
 # get border segments
 #---------------------------------------------#
 
-border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/full_borderlenght_countrypairs_HKH.gpkg"))
+# border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/full_borderlenght_countrypairs_HKH.gpkg"))
+border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs_HKH.gpkg"))
 
-# ➡️ better use border segments 
+# ➡️ better use border segments ? 
 
 plot(border$geom)
 # Projected CRS: WGS 84 / Equal Earth Greenwich
@@ -94,6 +99,6 @@ sum(presence_wide$border == "yes")
 #---------------------------------------------#
 
 writexl::write_xlsx(presence_wide,
-                    (paste0(data_storage_path,"Output/transboundary/border_species/presence_wide_border_species.xlsx")))
+                    (paste0(data_storage_path,"Output/transboundary/border_species/presence_wide_border_segments_species.xlsx")))
 
 

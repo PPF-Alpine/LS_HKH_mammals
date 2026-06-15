@@ -39,11 +39,13 @@ countries_hkh <- do.call(rbind, gadm_list) |>
 
 # match CRS of border
 countries_hkh <- st_transform(countries_hkh, st_crs(border))
+
+
 #---------------------------------------------#
-# get border segments
+# get border segments and natural earth polygons
 #---------------------------------------------#
 
-border_segments <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs.shp"))
+border_segments <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs_HKH.gpkg"))
 plot(border_segments$geom)
 
 # read HKH countries again
@@ -57,7 +59,7 @@ countries_hkh <- countries |>
   st_make_valid() |>
   st_transform(st_crs(border_segments))
 
-#plot(countries_hkh$geometry)
+plot(countries_hkh$geometry)
 
 #---------------------------------------------#
 # create buffer around border segments
@@ -70,38 +72,6 @@ border_buffer <- st_buffer(border, dist = buffer_dist)
 #---------------------------------------------#
 # create side-specific buffers
 #---------------------------------------------#
-
-make_border_sides_pair <- function(border_row, countries_hkh, border_buffer) {
-  
-  seg_id <- border_row$seg_id
-  ctry_a <- border_row$country_a
-  ctry_b <- border_row$country_b
-  
-  buf <- border_buffer |> 
-    filter(seg_id == !!seg_id)
-  
-  poly_a <- countries_hkh |> 
-    filter(name == ctry_a)
-  
-  poly_b <- countries_hkh |> 
-    filter(name == ctry_b)
-  
-  side_a <- st_intersection(buf, poly_a) |>
-    mutate(
-      seg_id = seg_id,
-      country = ctry_a,
-      side = "a"
-    )
-  
-  side_b <- st_intersection(buf, poly_b) |>
-    mutate(
-      seg_id = seg_id,
-      country = ctry_b,
-      side = "b"
-    )
-  
-  bind_rows(side_a, side_b)
-}
 
 border_sides <- purrr::map_dfr(
   seq_len(nrow(border)),
@@ -116,3 +86,81 @@ border_sides <- purrr::map_dfr(
   st_make_valid()
 
 plot(st_geometry(border_sides))
+
+#---------------------------------------------#
+# get species list and raster files
+#---------------------------------------------#
+
+species_list <- readxl::read_excel(
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/full_species_LS.xlsx")
+)
+
+target_species <- unique(species_list$species)
+target_keys <- str_replace_all(target_species, " ", "_")
+
+in_dir <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
+
+files <- list.files(
+  in_dir,
+  pattern = "_elev_masked\\.tif$",
+  full.names = TRUE
+)
+
+file_species_keys <- tools::file_path_sans_ext(basename(files)) |>
+  str_remove("_elev_masked$")
+
+files_subset <- files[file_species_keys %in% target_keys]
+
+message("Found ", length(files_subset), " rasters for target species.")
+
+
+
+#---------------------------------------------#
+# extract species presence on each side
+#---------------------------------------------#
+
+presence_sides_long <- purrr::map_dfr(
+  files_subset,
+  extract_species_presence_sides,
+  border_sides_sf = border_sides
+)
+
+transboundary_by_segment <- presence_sides_long |>
+  filter(status == "ok") |>
+  select(seg_id, species, side, presence) |>
+  pivot_wider(
+    names_from = side,
+    values_from = presence,
+    values_fill = 0
+  ) |>
+  mutate(
+    transboundary = ifelse(a == 1 & b == 1, "yes", "no")
+  )
+
+transboundary_by_segment <- transboundary_by_segment |>
+  left_join(
+    border |> 
+      st_drop_geometry() |> 
+      select(seg_id, country_a, country_b, pair_id),
+    by = "seg_id"
+  )
+
+species_transboundary <- transboundary_by_segment |>
+  group_by(species) |>
+  summarise(
+    transboundary = ifelse(any(transboundary == "yes"), "yes", "no"),
+    n_transboundary_borders = sum(transboundary == "yes"),
+    .groups = "drop"
+  )
+
+
+sum(species_transboundary$transboundary == "yes")
+
+#---------------------------------------------#
+# write to xlsx 
+#---------------------------------------------#
+
+writexl::write_xlsx(transboundary_by_segment,
+                    (paste0(data_storage_path,"Output/transboundary/border_species/transboundary_species_segments.xlsx")))
+
+
