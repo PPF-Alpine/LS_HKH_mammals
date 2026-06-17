@@ -46,7 +46,7 @@ plot_r <- function(r, title) {
       axis.text  = element_blank(),
       axis.ticks = element_blank(),
       panel.grid = element_blank(),
-      plot.title = element_text(face = "bold", hjust = 0.5),
+      plot.title = element_text(hjust = 0.5),
       legend.position = "right"
     )
 }
@@ -58,87 +58,103 @@ p_hkh_full   <- plot_r(HKH_only, "HKH-only species")
 p_uniq_full  <- plot_r(uniqueness, "Uniqueness")
 
 final_plot_full <- 
-  (p_total_full | p_small_full) /
-  (p_elev_full  | p_hkh_full) /
-  (p_uniq_full  | plot_spacer()) +
-  plot_annotation(title = "Full HKH region") &
+  (
+    (p_total_full | p_small_full) /
+      (p_elev_full  | p_hkh_full) /
+      (p_uniq_full  | plot_spacer())
+  ) +
+  plot_annotation(title = "Full HKH region") +
   theme(plot.title = element_text(size = 14, face = "bold", hjust = 0.5))
 
+final_plot_full
 #---------------------------------------------#
 # plot border biodiversity patterns
 #---------------------------------------------#
 
+plot(transboundary_biodiv_patterns["Smallest.range.x"])
+
 plot_buffer_var <- function(sf_obj, var_name, title) {
   
-  ggplot() +
+  ggplot(sf_obj) +
     geom_sf(
-      data = sf_obj,
-      aes(fill = .data[[var_name]]),
-      color = NA
+      aes(color = .data[[var_name]]),
+      linewidth = 0.8
     ) +
-    scale_fill_viridis_c(
-      na.value = NA,
-      guide = guide_colorbar(
-        title = NULL,
-        barheight = unit(2.5, "cm"),
-        barwidth  = unit(0.25, "cm")
-      )
+    scale_color_viridis_c(
+      na.value = "grey90",
+      guide = guide_colorbar(title = NULL)
     ) +
-    labs(title = title, fill = NULL) +
-    theme_minimal(base_size = 9) +
+    labs(title = title) +
+    theme_void() +
     theme(
-      axis.title = element_blank(),
-      axis.text  = element_blank(),
-      axis.ticks = element_blank(),
-      panel.grid = element_blank(),
       plot.title = element_text(face = "bold", hjust = 0.5, size = 11),
-      legend.position = "right",
-      legend.text = element_text(size = 7),
-      plot.margin = margin(2, 2, 2, 2)
+      legend.position = "right"
     )
 }
+names(transboundary_biodiv_patterns)
+p_total_border <- plot_buffer_var(transboundary_biodiv_patterns, "Species.richness.x", "Species richness")
+p_small_border <- plot_buffer_var(transboundary_biodiv_patterns, "Smallest.range.x", "Smallest range")
+p_elev_border  <- plot_buffer_var(transboundary_biodiv_patterns, "Smallest.elev..range.x", "Smallest elev. range")
+p_hkh_border   <- plot_buffer_var(transboundary_biodiv_patterns, "HKH.only.species.x", "HKH-only species")
+p_uniq_border  <- plot_buffer_var(transboundary_biodiv_patterns, "Uniqueness.x", "Uniqueness")
 
-p_total_border <- plot_buffer_var(transboundary_biodiv_patterns, "Species richness_median", "Species richness")
-p_small_border <- plot_buffer_var(transboundary_biodiv_patterns, "Smallest range_median", "Smallest range")
-p_elev_border  <- plot_buffer_var(transboundary_biodiv_patterns, "Smallest elev. range_median", "Smallest elev. range")
-p_hkh_border   <- plot_buffer_var(transboundary_biodiv_patterns, "HKH-only species_median", "HKH-only species")
-p_uniq_border  <- plot_buffer_var(transboundary_biodiv_patterns, "Uniqueness_median", "Uniqueness")
-
+plot(p_small_border)
 final_plot_border <- 
-  (p_total_border | p_small_border) /
-  (p_elev_border  | p_hkh_border) /
-  (p_uniq_border  | plot_spacer()) +
-  plot_annotation(title = "Transboundary buffer patterns") &
+  (
+    (p_total_border | p_small_border) /
+      (p_elev_border  | p_hkh_border) /
+      (p_uniq_border  | plot_spacer())
+  ) +
+  plot_annotation(title = "Transboundary buffer patterns") +
   theme(plot.title = element_text(size = 14, face = "bold", hjust = 0.5))
 
+plot(final_plot_border)
 #---------------------------------------------#
 # combine full region and border region
 #---------------------------------------------#
 
-final_plot_combined <- 
-  final_plot_full | final_plot_border +
-  plot_layout(widths = c(1, 1)) +
-  plot_annotation(
-    title = "Biodiversity patterns across the HKH and transboundary buffers"
-  ) &
-  theme(
-    plot.title = element_text(size = 16, face = "bold", hjust = 0.5)
-  )
+# remove titles from right-column plots
+remove_title <- theme(plot.title = element_blank())
 
-# show
+p_total_border2 <- p_total_border + remove_title
+p_small_border2 <- p_small_border + remove_title
+p_elev_border2  <- p_elev_border  + remove_title
+p_hkh_border2   <- p_hkh_border   + remove_title
+p_uniq_border2  <- p_uniq_border  + remove_title
+
+# keep titles only on left-column plots
+p_total_full2 <- p_total_full
+p_small_full2 <- p_small_full
+p_elev_full2  <- p_elev_full
+p_hkh_full2   <- p_hkh_full
+p_uniq_full2  <- p_uniq_full
+
+final_plot_combined <- wrap_plots(
+  p_total_full2, p_total_border2,
+  p_small_full2, p_small_border2,
+  p_elev_full2,  p_elev_border2,
+  p_hkh_full2,   p_hkh_border2,
+  p_uniq_full2,  p_uniq_border2,
+  ncol = 2,
+  byrow = TRUE
+) +
+  plot_annotation(
+    tag_levels = "a"
+  ) +
+  plot_layout(widths = c(1, 1))
+
 final_plot_combined
 
 #---------------------------------------------#
 # save
 #---------------------------------------------#
 
-out_fig_dir <- file.path(data_storage_path, "Output/figures")
-dir.create(out_fig_dir, recursive = TRUE, showWarnings = FALSE)
+out_fig_dir <- file.path(data_storage_path, "Output/biodiv_dimensions")
 
 ggsave(
   filename = file.path(out_fig_dir, "biodiversity_patterns_full_and_border.jpeg"),
   plot = final_plot_combined,
-  width = 16,
+  width = 12,
   height = 12,
   dpi = 300
 )

@@ -1,11 +1,15 @@
 library(terra)
 library(Matrix)
-
+out_matrix_dir <- file.path(
+  data_storage_path,
+  "Output/community_matrix"
+)
 # load
 comm_sparse <- readRDS(file.path(out_matrix_dir, "comm_sparse_HKH_new.rds"))
 grid_info_final <- readRDS(file.path(out_matrix_dir, "grid_info_HKH_new.rds"))
 
 template <- rast(file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
+plot(template)
 
 # create raster where values cell IDs
 cell_id_raster <- template
@@ -22,4 +26,4 @@ writeRaster(
 
 
 
-get_species_by_cell_id(1624102)
+get_species_by_cell_id(8074186)

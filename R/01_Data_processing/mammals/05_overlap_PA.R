@@ -21,7 +21,7 @@ species_list <- readxl::read_excel(
 target_species <- unique(species_list$species)
 target_keys <- str_replace_all(target_species, " ", "_")
 
-in_dir <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
+in_dir <- file.path(data_storage_path, "Datasets/species_list/rasterfiles")
 
 files <- list.files(
   in_dir,
