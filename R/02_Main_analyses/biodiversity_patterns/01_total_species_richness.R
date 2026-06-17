@@ -1,5 +1,3 @@
-
-
 library(sf)
 library(terra)
 library(dplyr)
@@ -37,30 +35,24 @@ files_subset <- files[file_species_keys %in% target_keys]
 message("Found ", length(files_subset), " rasters for target species.")
 
 #---------------------------------------------#
-# load pa raster 
+# calculate total species richness within HKH
 #---------------------------------------------#
+template <- rast(file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
 
-pa_raster<-terra::rast("C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/PA_HKH_complete_clean.tiff")
 
-#---------------------------------------------#
-# calculate species overlap with protected areas
-#---------------------------------------------#
-
-# test first with few species 
-pa_overlap_test <- purrr::map_dfr(
-  head(files_subset, 10),
-  calculate_pa_overlap,
-  pa_raster = pa_raster
+species_richness_hkh <- calculate_species_richness(
+  files_subset = files_subset,
+  template = template
 )
 
-# run all 
-pa_overlap <- purrr::map_dfr(
-  files_subset,
-  calculate_pa_overlap,
-  pa_raster = pa_raster
-)
+plot(species_richness_hkh)
 
-writexl::write_xlsx(
-  pa_overlap,
-  file.path(data_storage_path, "Output/pa/species_protected_area_overlap.xlsx")
-)
+#---------------------------------------------#
+# save richness file 
+#---------------------------------------------#
+
+writeRaster(species_richness_hkh,file.path(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
+
+global(species_richness_hkh, "max", na.rm = TRUE)
+global(species_richness_hkh, "mean", na.rm = TRUE)
+freq(species_richness_hkh)

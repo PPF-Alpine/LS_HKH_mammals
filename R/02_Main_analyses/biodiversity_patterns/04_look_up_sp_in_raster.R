@@ -1,0 +1,25 @@
+library(terra)
+library(Matrix)
+
+# load
+comm_sparse <- readRDS(file.path(out_matrix_dir, "comm_sparse_HKH_new.rds"))
+grid_info_final <- readRDS(file.path(out_matrix_dir, "grid_info_HKH_new.rds"))
+
+template <- rast(file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
+
+# create raster where values cell IDs
+cell_id_raster <- template
+values(cell_id_raster) <- NA_integer_
+values(cell_id_raster)[grid_info_final$cell] <- grid_info_final$cell
+
+writeRaster(
+  cell_id_raster,
+  file.path(data_storage_path, "Datasets/DEM_HKH/cell_id_HKH.tif"),
+  overwrite = TRUE,
+  datatype = "INT4S"
+)
+
+
+
+
+get_species_by_cell_id(1624102)
