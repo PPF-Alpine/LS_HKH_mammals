@@ -77,10 +77,9 @@ species_border|>
   distinct(species)|>
   nrow()
 
-416/552
 # how many transboundary species 
 species_transboundary|>
   distinct(species)|>
   nrow()
 
-402/416
+
