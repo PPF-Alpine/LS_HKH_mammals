@@ -14,12 +14,18 @@ species_list <- readxl::read_excel(
   left_join(sp_pa,by="species")
 
 
+border <- readxl::read_excel(
+  file.path(data_storage_path, "Output/transboundary/border_species/presence_wide_border_segments_species.xlsx")
+)
+
+
+
 # of globally threathened range what is average protected range 
 # of the 30% small ranged species what is protecte range 
 # of the hkh only = pct in hkh cells = 100 
 
 species_list_filt <- species_list|>
-  select(species,status_summary_global,elev_range,pct_in_HKH_area,protected_overlap_pct)|>
+  select(species,status_summary_global,status_code_global,elev_range,pct_in_HKH_area,total_area_km2,protected_overlap_pct)|>
   distinct()
 
 total_average <- species_list_filt|>
@@ -80,7 +86,33 @@ small_ranged_30_summary <- small_ranged_30 |>
 
 small_ranged_30_summary
 
+#----------------------------------------------------------#
+# Small geogr ranged species:
+# bottom 30% by elevational range
+# average protected range
+#----------------------------------------------------------#
 
+geo_30_threshold <- quantile(
+  species_list_filt$total_area_km2,
+  probs = 0.30,
+  na.rm = TRUE
+)
+
+small_g_ranged_30 <- species_list_filt |>
+  filter(total_area_km2 <= geo_30_threshold)|>
+  distinct()
+
+small_g_ranged_30_summary <- small_g_ranged_30 |>
+  summarise(
+    geo_30_threshold = geo_30_threshold,
+    n_species = n(),
+    mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
+    median_protected_range = median(protected_overlap_pct, na.rm = TRUE),
+    min_protected_range = min(protected_overlap_pct, na.rm = TRUE),
+    max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
+  )
+
+small_g_ranged_30_summary
 #----------------------------------------------------------#
 # HKH-only species:
 # pct_in_HKH_area == 100
@@ -101,3 +133,43 @@ hkh_only_summary <- hkh_only |>
   )
 
 hkh_only_summary
+
+#----------------------------------------------------------#
+# HKH-only species:
+# pct_in_HKH_area == 100
+# average protected range
+#----------------------------------------------------------#
+species_border_long <- border |>
+  pivot_longer(
+    cols = starts_with("border_id_"),
+    names_to = "border_id",
+    values_to = "presence"
+  ) |>
+  mutate(
+    seg_id = as.integer(str_remove(border_id, "border_id_")),
+    border = if_else(presence > 0, "yes", "no")
+  ) |>
+  filter(border == "yes") |>
+  distinct(species, seg_id, border)
+
+species_border <- species_border_long |>
+  group_by(species) |>
+  summarise(
+    border = "yes",
+    seg_ids = paste(sort(unique(seg_id)), collapse = ","),
+    n_borders = n_distinct(seg_id),
+    .groups = "drop"
+  )
+
+species_border_threat <- species_border|>
+  left_join(species_list_filt,by="species")|>
+  distinct()|>
+  summarise(
+    n_species = n(),
+    mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
+    median_protected_range = median(protected_overlap_pct, na.rm = TRUE),
+    min_protected_range = min(protected_overlap_pct, na.rm = TRUE),
+    max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
+  )
+
+  
