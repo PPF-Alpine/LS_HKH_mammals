@@ -40,7 +40,7 @@ message("Found ", length(files_subset), " rasters for target species.")
 # load pa raster 
 #---------------------------------------------#
 
-pa_raster<-terra::rast("C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/PA_HKH_complete_clean.tiff")
+pa_raster<-terra::rast("C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.tiff")
 
 #---------------------------------------------#
 # calculate species overlap with protected areas

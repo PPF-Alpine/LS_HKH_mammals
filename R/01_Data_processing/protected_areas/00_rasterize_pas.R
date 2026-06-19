@@ -14,9 +14,13 @@ source(here::here("R/00_Config_file_HKH.R"))
 
 
 pa <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/PA_HKH_complete_clean.shp"
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp"
 ) |>
   st_make_valid()
+
+#----------------------------------------------------------#
+# set template -----
+#----------------------------------------------------------#
 
 dem_crop <- rast(file.path(data_storage_path, "Datasets", "DEM_HKH", "DEM_HKH.tif"))
 template <- dem_crop
@@ -37,6 +41,11 @@ pa_raster <- template
 # outside HKH  NA
 pa_raster[] <- ifelse(!is.na(values(template)), 0, NA)
 
+#----------------------------------------------------------#
+# rasterize --
+#----------------------------------------------------------#
+
+
 # rasterize PA polygons 
 pa_raster <- terra::rasterize(
   pa_vect,
@@ -48,5 +57,9 @@ pa_raster <- terra::rasterize(
 
 plot(pa_raster)
 
-writeRaster(pa_raster, "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/PA_HKH_complete_clean.tiff",overwrite=TRUE
+#----------------------------------------------------------#
+# save raster  --
+#----------------------------------------------------------#
+
+writeRaster(pa_raster, "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.tiff",overwrite=TRUE
 ) 

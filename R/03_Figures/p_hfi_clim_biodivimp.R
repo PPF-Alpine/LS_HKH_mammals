@@ -219,7 +219,7 @@ combined_all
 #----------------------------------------------------------#
 
 ggsave(
-  filename = file.path(data_storage_path, "Output/priority_indices/bivariat_full_and_transboundary_new.png"),
+  filename = file.path(data_storage_path, "Output/priority_indices/bivariat_full_and_transboundary_new.jpeg"),
   plot = combined_all,
   width = 14,
   height = 15,
