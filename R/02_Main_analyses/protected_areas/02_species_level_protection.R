@@ -135,9 +135,7 @@ hkh_only_summary <- hkh_only |>
 hkh_only_summary
 
 #----------------------------------------------------------#
-# HKH-only species:
-# pct_in_HKH_area == 100
-# average protected range
+# border species 
 #----------------------------------------------------------#
 species_border_long <- border |>
   pivot_longer(

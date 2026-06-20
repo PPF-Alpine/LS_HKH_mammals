@@ -125,6 +125,28 @@ full_df <- bind_rows(
     region = "Full HKH"
   )
 )
+
+#----------------------------------------------------------#
+# extract values across full HKH  
+#----------------------------------------------------------#
+
+full_df <- bind_rows(
+  extract_raster_values(
+    biodiv_imp,
+    "Biodiversity importance",
+    "Full HKH"
+  ),
+  extract_raster_values(
+    clim_velocity_temp,
+    "Climate velocity",
+    "Full HKH"
+  ),
+  extract_raster_values(
+    hfi,
+    "Human footprint",
+    "Full HKH"
+  )
+)
 #----------------------------------------------------------#
 # combine density plots for border vs non border region
 #----------------------------------------------------------#
@@ -148,7 +170,7 @@ dens_df_region <- bind_rows(full_df, pa_df) |>
 # boxplots
 #----------------------------------------------------------#
 cols <- c(
-  "Full HKH" = "#e8e8e8",
+  "Full HKH" = "#d9d9d9",
   "PA" = "#be64ac"
 )
 
