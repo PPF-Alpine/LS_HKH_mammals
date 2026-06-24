@@ -20,26 +20,28 @@ smallest_range_log <- log1p(smallest_range)
 HKH_only               <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
 uniqueness             <- rast(file.path(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
 
+crs(species_richness_total)
+
 #----------------------------------------------------------#
 #get border   
 #----------------------------------------------------------#
 border_segments <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs.shp"))
-plot(border_segments$geom)
+# project borders to a metric CRS
+border_segments_m <- st_transform(border_segments, 8857) # Equal Earth, meters
 
-border_segments <- sf::st_transform(border_segments, crs(species_richness_total))
+# create 10 km buffer
+segment_buffers_m <- st_buffer(border_segments_m, dist = 10000)
 
-# create 10km or 100 km ? buffer around each segment
-buffer_dist <- 100000 
-
-segment_buffers <- sf::st_buffer(border_segments, dist = buffer_dist)
-
-
-border_poly <- segment_buffers |>
+# union buffers
+border_poly_m <- segment_buffers_m |>
   st_make_valid() |>
   st_union()
 
-border_v <- terra::vect(border_poly)
+# transform back to raster CRS
+border_poly <- st_transform(border_poly_m, crs(species_richness_total))
 
+# convert to terra vector
+border_v <- terra::vect(border_poly)
 #----------------------------------------------------------#
 # extract values within buffer  
 #----------------------------------------------------------#
@@ -124,6 +126,31 @@ dens_df_region <- bind_rows(full_df, border_df) |>
     )
   )
 
+
+hotspot_df <- dens_df_region |>
+  group_by(variable) |>
+  mutate(
+    hotspot_5 = value >= quantile(value, 0.95, na.rm = TRUE)
+  ) |>
+  ungroup()
+
+hotspot_df |>
+  group_by(variable, region) |>
+  summarise(
+    prop_hotspot = mean(hotspot_5),
+    n_cells = n(),
+    .groups = "drop"
+  )
+
+tail_stats <- dens_df_region |>
+  group_by(variable, region) |>
+  summarise(
+    q90 = quantile(value, 0.90),
+    q95 = quantile(value, 0.95),
+    q99 = quantile(value, 0.99),
+    max = max(value),
+    .groups = "drop"
+  )
 #----------------------------------------------------------#
 # boxplots
 #----------------------------------------------------------#

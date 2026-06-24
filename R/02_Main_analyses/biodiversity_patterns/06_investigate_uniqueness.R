@@ -28,6 +28,12 @@ get_species_by_cell_id <- function(cell_id) {
 # species occupancy across all cells
 species_occupancy <- Matrix::colSums(comm_sparse)
 
+species_occurrence <- colSums(comm_sparse)
+mean_lcbd_species <- apply(
+  comm_sparse,
+  2,
+  function(x) mean(grid_lcbd$LCBD[x == 1])
+)
 # =========================================================
 # 1. Absolute most unique cell
 # =========================================================

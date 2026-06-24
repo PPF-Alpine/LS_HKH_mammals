@@ -120,9 +120,11 @@ prop.table(table(rl_full_species$assessment_status))
 #----------------------------------------------------------#
 # upgraded or downgraded ? -----
 #----------------------------------------------------------#
-rl_comp <- rl_full |>
-  filter(assessment_status== "Global + National")
+# rl_comp <- rl_full |> filter(assessment_status== "Global + National")
 
+rl_comp <- rl_full |>
+  filter(assessment_status %in% c("Global + National",
+                                  "Data deficient"))
 
 rl_levels <- c("LC"=1, "NT"=2, "VU"=3, "EN"=4, "CR"=5,"RE"=6)
 
@@ -169,7 +171,9 @@ test <- rl_comp |> filter(species=="Ailurus fulgens")
 
 rl_comp |>
   filter(
-    rl_change %in% c(
+    rl_change %in% c( "Data deficient nationally",
+                      "Data deficient globally",
+                      "Data deficient both",
       "Upgraded nationally",
       "Downgraded nationally",
       "Same category"

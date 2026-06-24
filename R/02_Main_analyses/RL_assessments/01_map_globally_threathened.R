@@ -17,6 +17,8 @@ species_list <- readxl::read_excel(
 ) |>
   filter(status_summary_global=="threatened")
 
+unique(species_list$status_code_national)
+
 target_species <- unique(species_list$species)
 target_keys <- str_replace_all(target_species, " ", "_")
 

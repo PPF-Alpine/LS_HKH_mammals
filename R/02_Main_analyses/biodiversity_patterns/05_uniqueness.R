@@ -40,7 +40,6 @@ stopifnot(nrow(comm_sparse) == nrow(grid_info))
 # compute lcbd rows = cells and columns  = species
 #---------------------------------------------#
 
-
 grid_lcbd <- compute_lcbd_sparse(
   comm = comm_sparse,
   grid_info = grid_info

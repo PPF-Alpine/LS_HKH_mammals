@@ -25,11 +25,18 @@ border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_se
 # ➡️ better use border segments ? 
 
 plot(border$geom)
-# Projected CRS: WGS 84 / Equal Earth Greenwich
 
 #---------------------------------------------#
 # create buffer around segments
 #---------------------------------------------#
+# Projected CRS: WGS 84 / Equal Earth Greenwich
+border_m <- st_transform(border, 8857) # Equal Earth, meters
+
+# create 10 km buffer
+border_buffer <- st_buffer(border_segments_m, dist = 10000)
+
+
+
 buffer_dist <- 10000  # meters = 10km 
 
 border_buffer <- st_buffer(border, dist = buffer_dist)

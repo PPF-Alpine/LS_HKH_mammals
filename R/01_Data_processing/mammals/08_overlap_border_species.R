@@ -41,7 +41,7 @@ files_subset <- files[file_species_keys %in% target_keys]
 message("Found ", length(files_subset), " rasters for target species.")
 
 #---------------------------------------------#
-# load pa raster 
+# load border raster 
 #---------------------------------------------#
 
 border_raster<-terra::rast()
@@ -54,14 +54,14 @@ border_raster<-terra::rast()
 border_overlap_test <- purrr::map_dfr(
   head(files_subset, 10),
   calculate_border_overlap,
-  pa_raster = pa_raster
+  border_raster = border_raster
 )
 
 # run all 
 border_overlap <- purrr::map_dfr(
   files_subset,
   calculate_border_overlap,
-  pa_raster = pa_raster
+  border_raster = border_raster
 )
 
 writexl::write_xlsx(
