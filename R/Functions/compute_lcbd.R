@@ -39,6 +39,48 @@ compute_lcbd_sparse <- function(comm, grid_info) {
 }
 
 
+compute_lcbd_adespatial <- function(comm, grid_info) {
+  
+  library(Matrix)
+  library(dplyr)
+  library(adespatial)
+  
+  # Richness per grid cell
+  richness <- Matrix::rowSums(comm)
+  
+  # Keep only occupied cells
+  keep <- richness > 0
+  
+  comm <- comm[keep, , drop = FALSE]
+  grid <- grid_info[keep, , drop = FALSE]
+  richness <- richness[keep]
+  
+  # Remove empty species after filtering cells
+  species_sums <- Matrix::colSums(comm)
+  comm <- comm[, species_sums > 0, drop = FALSE]
+  
+  # Hellinger transform for sparse presence/absence matrix
+  H <- Matrix::Diagonal(x = 1 / sqrt(richness)) %*% comm
+  
+  # Convert only transformed matrix to dense
+  H_dense <- as.matrix(H)
+  
+  # LCBD using adespatial
+  lcbd_res <- adespatial::lcbd.comp(H_dense)
+  
+  grid <- grid |>
+    mutate(
+      richness = as.numeric(richness),
+      LCBD = as.numeric(lcbd_res$LCBD),
+      p_LCBD = as.numeric(lcbd_res$p.LCBD),
+      LCBD_pct = rank(LCBD, ties.method = "average") / length(LCBD),
+      LCBD_hotspot_5 = LCBD_pct > 0.95,
+      LCBD_hotspot_1 = LCBD_pct > 0.99
+    )
+  
+  return(grid)
+}
+
 # set threshold for minimum richness 
 compute_lcbd_sparse_minric <- function(comm, grid_info, min_richness = 1) {
   
