@@ -1,22 +1,19 @@
 
 # here single species dominate
-compute_lcbd_sparse <- function(comm, grid_info) {
+
+compute_lcbd_sparse <- function(comm, grid) {
+  
+  stopifnot(nrow(comm) == nrow(grid))
   
   richness <- Matrix::rowSums(comm)
   
-  keep <- richness > 0
+  # important check: comm should already contain only occupied cells
+  stopifnot(all(richness > 0))
   
-  comm <- comm[keep, , drop = FALSE]
-  grid <- grid_info[keep, , drop = FALSE]
-  richness <- richness[keep]
-  
-  # Hellinger transformation for sparse presence/absence matrix
   H <- Matrix::Diagonal(x = 1 / sqrt(richness)) %*% comm
   
-  # centroid of transformed community matrix
   col_means <- Matrix::colMeans(H)
   
-  # squared distance of each cell to centroid
   row_norm2 <- Matrix::rowSums(H^2)
   Hm <- as.numeric(H %*% col_means)
   mean_norm2 <- sum(col_means^2)
@@ -26,16 +23,15 @@ compute_lcbd_sparse <- function(comm, grid_info) {
   
   LCBD <- row_ss / sum(row_ss)
   
-  grid <- grid |>
-    mutate(
+  grid |>
+    dplyr::mutate(
+      row_id = dplyr::row_number(),
       richness = as.numeric(richness),
       LCBD = as.numeric(LCBD),
-      LCBD_pct = rank(LCBD, ties.method = "average") / length(LCBD),
-      LCBD_hotspot_5 = LCBD_pct > 0.95,
-      LCBD_hotspot_1 = LCBD_pct > 0.99
+      LCBD_pct = dplyr::percent_rank(LCBD),
+      LCBD_hotspot_5 = LCBD_pct >= 0.95,
+      LCBD_hotspot_1 = LCBD_pct >= 0.99
     )
-  
-  grid
 }
 
 

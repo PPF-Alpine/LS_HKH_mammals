@@ -1,68 +1,39 @@
-# =========================================================
-# Investigate LCBD / uniqueness results
-# =========================================================
-
-library(dplyr)
+library(terra)
 library(Matrix)
-library(tibble)
+library(dplyr)
+library(ggplot2)
 
-stopifnot(nrow(comm_sparse) == nrow(grid_lcbd))
+source(here::here("R/00_Config_file.R"))
 
-# helper: species by row index
-get_species_by_row <- function(row_id) {
-  species_idx <- which(as.vector(comm_sparse[row_id, ]) > 0)
-  colnames(comm_sparse)[species_idx]
-}
+       
+# ------------------------------------------
+# Investigate LCBD / uniqueness results
+# ------------------------------------------
 
-# helper: species by original cell ID
-get_species_by_cell_id <- function(cell_id) {
-  row_id <- match(cell_id, grid_lcbd$cell)
-  
-  if (is.na(row_id)) {
-    return(character(0))
-  }
-  
-  get_species_by_row(row_id)
-}
 
-# species occupancy across all cells
-species_occupancy <- Matrix::colSums(comm_sparse)
+grid_lcbd <- readRDS(
+  file.path(data_storage_path,
+            "Output/uniqueness/grid_lcbd_HKH_new.rds"))
 
-species_occurrence <- colSums(comm_sparse)
-mean_lcbd_species <- apply(
-  comm_sparse,
-  2,
-  function(x) mean(grid_lcbd$LCBD[x == 1])
-)
-# =========================================================
-# 1. Absolute most unique cell
-# =========================================================
+grid_lcbd$row_id <- seq_len(nrow(grid_lcbd))
 
-i_max <- which.max(grid_lcbd$LCBD)
 
-most_unique_cell <- grid_lcbd[i_max, ]
-
-species_most_unique <- get_species_by_row(i_max)
-
-most_unique_cell
-species_most_unique
-
-tibble(
-  species = species_most_unique,
-  occupancy = species_occupancy[species_most_unique]
-) |>
-  arrange(occupancy)
-
-# check richness consistency
-c(
-  stored_richness = grid_lcbd$richness[i_max],
-  actual_richness = Matrix::rowSums(comm_sparse)[i_max],
-  n_species_found = length(species_most_unique)
+comm_sparse <- readRDS(
+  file.path(data_storage_path,
+            "Output/community_matrix/comm_sparse_HKH_new.rds")
 )
 
-# =========================================================
-# 2. Top 20 LCBD cells overall
-# =========================================================
+
+# REF rast is Ch_2_HKH_mammals\Datasets\DEM_HKH\cell_id_HKH.tif
+
+
+
+get_species_by_cell(11733996 )
+
+# ------------------------------------------
+# top 20 cells 
+# ------------------------------------------
+
 
 top_lcbd <- grid_lcbd |>
   arrange(desc(LCBD)) |>
@@ -75,19 +46,19 @@ names(top_lcbd_species) <- top_lcbd$cell
 
 top_lcbd_species
 
-# =========================================================
-# 3. Top 20 LCBD cells with richness > 5
-# =========================================================
+# ------------------------------------------
+# top 20 cells with higher than x richness
+# ------------------------------------------
 
-top_lcbd_rich5 <- grid_lcbd |>
-  filter(richness > 5) |>
+top_lcbd_rich <- grid_lcbd |>
+  filter(richness > 2) |>
   arrange(desc(LCBD)) |>
   slice(1:20)
 
-top_lcbd_rich5[, c("cell", "x", "y", "richness", "LCBD", "LCBD_pct")]
+top_lcbd_rich[, c("cell", "x", "y", "richness", "LCBD", "LCBD_pct")]
 
-top_lcbd_rich5_species <- lapply(top_lcbd_rich5$cell, get_species_by_cell_id)
-names(top_lcbd_rich5_species) <- top_lcbd_rich5$cell
+top_lcbd_rich5_species <- lapply(top_lcbd_rich$cell, get_species_by_cell_id)
+names(top_lcbd_rich5_species) <- top_lcbd_rich$cell
 
 top_lcbd_rich5_species
 

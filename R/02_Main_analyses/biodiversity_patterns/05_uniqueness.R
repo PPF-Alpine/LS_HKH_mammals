@@ -42,7 +42,7 @@ stopifnot(nrow(comm_sparse) == nrow(grid_info))
 
 grid_lcbd <- compute_lcbd_sparse(
   comm = comm_sparse,
-  grid_info = grid_info
+  grid = grid_info
 )
 
 
