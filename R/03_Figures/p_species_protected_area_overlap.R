@@ -5,7 +5,7 @@ source(here::here("R/00_Config_file_HKH.R"))
 # 0. load files  -----
 #----------------------------------------------------------#
 
-sp_pa<-readxl::read_xlsx(paste0(data_storage_path, "Output/pa/species_protected_area_overlap.xlsx"))|>
+sp_pa<-readxl::read_xlsx(paste0(data_storage_path, "Output/pa/species_ALL_protected_area_overlap.xlsx"))|>
   select(species,protected_overlap_pct)
 
 

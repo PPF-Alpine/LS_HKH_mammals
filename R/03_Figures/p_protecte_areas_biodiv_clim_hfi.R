@@ -4,6 +4,7 @@ library(sf)
 library(sf)
 library(dplyr)
 library(units)
+library(plotly)
 
 # Load configuration file
 source(here::here("R/00_Config_file_HKH.R"))
@@ -13,7 +14,7 @@ source(here::here("R/00_Config_file_HKH.R"))
 #----------------------------------------------------------#
 
 pa_stats <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_pa_stats.shp")
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_pa_stats.shp")
 
 biodiv_min <- 0
 biodiv_max <- 0.8
@@ -38,7 +39,7 @@ plot_ly(data = pa_plot_df,
   type = "scatter",
   mode = "markers",
   color = ~transb,
-  colors = c("no" = "grey70", "yes" = "red"),
+  colors = c("no" = "grey90", "yes" = "#b8d6be"),
   text = ~NAME,
   hovertemplate = paste(
     "<b>%{text}</b><br>",
@@ -66,8 +67,8 @@ p <- ggplot(pa_plot_df,
       "yes" = 4),guide = "none") +
   scale_fill_manual(
     values = c(
-      "no" = "grey70",
-      "yes" = "red"),
+      "no" = "grey90",
+      "yes" = "#b8d6be"),
     name = "transb") +labs(
     x = "Median biodiversity importance",
     y = "Median HFI") +
@@ -102,7 +103,7 @@ plot_ly(data = pa_plot_df_2,
         type = "scatter",
         mode = "markers",
         color = ~transb,
-        colors = c("no" = "grey70", "yes" = "red"),
+        colors = c("no" = "grey90", "yes" = "#b8d6be"),
         text = ~NAME,
         hovertemplate = paste(
           "<b>%{text}</b><br>",
@@ -130,8 +131,8 @@ p_2 <- ggplot(pa_plot_df_2,
     "yes" = 4),guide = "none") +
   scale_fill_manual(
     values = c(
-      "no" = "grey70",
-      "yes" = "red"),
+      "no" = "grey90",
+      "yes" = "#b8d6be"),
     name = "transb") +labs(
       x = "Median biodiversity importance",
       y = "Median clim velocity") +
@@ -162,7 +163,7 @@ combined_all
 # save plots 
 #----------------------------------------------------------#
 ggsave(
-  filename = file.path(data_storage_path, "Output/pa/biodiv_clim_hfi_paplot.png"),
+  filename = file.path(data_storage_path, "Output/pa/ALL_biodiv_clim_hfi_paplot.png"),
   plot = combined_all,
   width = 12,
   height = 7,
