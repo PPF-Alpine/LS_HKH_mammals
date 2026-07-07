@@ -5,7 +5,7 @@ library(dplyr)
 library(units)
 
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # 0. load files  -----
@@ -13,6 +13,10 @@ source(here::here("R/00_Config_file_HKH.R"))
 
 pa <- sf::st_read(
   "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp")
+
+pa <- sf::st_read(
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp")
+
 
 # Convert sf to terra vector
 pa_vect <- vect(pa)
@@ -103,4 +107,11 @@ sf::st_write(pa_stats,
              "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_pa_stats.shp",append=FALSE)
 
 
+# this is for all (including additional India and China PAs)
+pa_stats_2d <- sf::st_zm(pa_stats, drop = TRUE, what = "ZM")
 
+sf::st_write(
+  pa_stats_2d,
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_pa_stats.gpkg",
+  delete_dsn = TRUE
+)

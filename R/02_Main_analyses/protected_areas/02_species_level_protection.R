@@ -8,6 +8,9 @@ source(here::here("R/00_Config_file_HKH.R"))
 sp_pa<-readxl::read_xlsx(paste0(data_storage_path, "Output/pa/species_protected_area_overlap.xlsx"))|>
   select(species,protected_overlap_pct)
 
+sp_pa<-readxl::read_xlsx(paste0(data_storage_path, "Output/pa/species_ALL_protected_area_overlap.xlsx"))|>
+  select(species,protected_overlap_pct)
+
 species_list <- readxl::read_excel(
   file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/full_species_LS.xlsx")
 )|>
@@ -28,7 +31,8 @@ species_list_filt <- species_list|>
   select(species,status_summary_global,status_code_global,elev_range,pct_in_HKH_area,total_area_km2,protected_overlap_pct)|>
   distinct()
 
-total_average <- species_list_filt|>
+total_average <- species_list_filt |>
+  dplyr::distinct(species, .keep_all = TRUE) |>
   summarise(
     n_species = n(),
     mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
@@ -37,6 +41,7 @@ total_average <- species_list_filt|>
     max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
   )
 
+total_average
 #----------------------------------------------------------#
 # Globally threatened species:
 # average protected range
@@ -75,6 +80,7 @@ small_ranged_30 <- species_list_filt |>
   distinct()
 
 small_ranged_30_summary <- small_ranged_30 |>
+  dplyr::distinct(species, .keep_all = TRUE) |>
   summarise(
     elev_30_threshold = elev_30_threshold,
     n_species = n(),
@@ -103,6 +109,7 @@ small_g_ranged_30 <- species_list_filt |>
   distinct()
 
 small_g_ranged_30_summary <- small_g_ranged_30 |>
+  dplyr::distinct(species, .keep_all = TRUE) |>
   summarise(
     geo_30_threshold = geo_30_threshold,
     n_species = n(),
@@ -171,3 +178,4 @@ species_border_threat <- species_border|>
   )
 
   
+species_border_threat

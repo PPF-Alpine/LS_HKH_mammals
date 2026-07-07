@@ -18,6 +18,11 @@ pa <- sf::st_read(
 ) |>
   st_make_valid()
 
+pa <- sf::st_read(
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp"
+) |>
+  st_make_valid()
+
 #----------------------------------------------------------#
 # set template -----
 #----------------------------------------------------------#
@@ -61,5 +66,5 @@ plot(pa_raster)
 # save raster  --
 #----------------------------------------------------------#
 
-writeRaster(pa_raster, "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.tiff",overwrite=TRUE
+writeRaster(pa_raster, "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_clean.tiff",overwrite=TRUE
 ) 

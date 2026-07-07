@@ -88,6 +88,14 @@ pa_merge|>
 #----------------------------------------------------------#
 # add columns for transboundary PA --
 #----------------------------------------------------------#
+pa_merge <- sf::st_read(
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp")|>
+  select(-transb)
+
+pa_merge <- pa_merge |>
+  st_zm(drop = TRUE, what = "ZM") |>   # remove Z/M dimensions
+  st_make_valid() |>                   # repair invalid polygons
+  st_collection_extract("POLYGON")   
 
 border_segments <- sf::st_read(
   file.path(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs_HKH.gpkg")
@@ -122,6 +130,6 @@ pa_merge_fil <- pa_merge_tr|>
 #----------------------------------------------------------#
 
 sf::st_write(pa_merge_tr,
-             "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp",append=FALSE)
+             "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/HKH_wdpa_clean_IND_CHN_clip.shp",append=FALSE)
 
 

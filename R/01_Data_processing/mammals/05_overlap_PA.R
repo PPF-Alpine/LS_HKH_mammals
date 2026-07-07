@@ -40,7 +40,7 @@ message("Found ", length(files_subset), " rasters for target species.")
 # load pa raster 
 #---------------------------------------------#
 
-pa_raster<-terra::rast("C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.tiff")
+pa_raster<-terra::rast("C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_clean.tiff")
 
 #---------------------------------------------#
 # calculate species overlap with protected areas
@@ -62,5 +62,5 @@ pa_overlap <- purrr::map_dfr(
 
 writexl::write_xlsx(
   pa_overlap,
-  file.path(data_storage_path, "Output/pa/species_protected_area_overlap.xlsx")
+  file.path(data_storage_path, "Output/pa/species_ALL_protected_area_overlap.xlsx")
 )
