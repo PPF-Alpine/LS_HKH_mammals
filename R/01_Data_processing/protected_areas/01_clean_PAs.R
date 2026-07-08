@@ -8,6 +8,7 @@ library(wdpar)
 library(sf)
 library(dplyr)
 library(purrr)
+library(rnaturalearth)
 library(stringr)
 #install.packages("withr")
 
@@ -89,7 +90,7 @@ pa_merge|>
 # add columns for transboundary PA --
 #----------------------------------------------------------#
 pa_merge <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp")|>
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp")|>
   select(-transb)
 
 pa_merge <- pa_merge |>
@@ -102,14 +103,15 @@ border_segments <- sf::st_read(
 )
 plot(border_segments)
 
+# Projected CRS: WGS 84 / Equal Earth Greenwich
+border_segments <- st_transform(border_segments, 8857) # Equal Earth, meters
+
+# create 10 km buffer
+segment_buffers <- st_buffer(border_segments, dist = 10000)
+
 # Make sure CRS matches PA layer
 pa_merge <- st_transform(pa_merge, st_crs(border_segments))
 
-buffer_dist <- 10000  # meters
-
-segment_buffers <- border_segments |>
-  st_make_valid() |>
-  st_buffer(dist = buffer_dist)
 
 # Add yes/no column
 pa_merge_tr <- pa_merge |>
@@ -120,16 +122,81 @@ pa_merge_tr <- pa_merge |>
       "yes",
       "no"
     )
-  )
+  )|>
+  select(-9)
 
-pa_merge_fil <- pa_merge_tr|>
-  filter(transb == "yes")
+is.na(pa_merge_tr$transb)
+
+sum(is.na(pa_merge_tr$transb))
+
+pa_merge_tr |>
+  count(transb)
+
+
+#----------------------------------------------------------#
+# in which countries are they located ? 
+#----------------------------------------------------------#
+
+# Natural Earth countries
+countries <- ne_countries(scale = "medium", returnclass = "sf") |>
+  select(country = admin, iso_a3 = iso_a3) |>
+  st_make_valid()
+
+# Use equal-area CRS for area calculation
+equal_area_crs <- 8857
+
+pa_country <- pa_merge_tr |>
+  mutate(pa_id = row_number()) |>
+  st_make_valid() |>
+  st_transform(equal_area_crs)
+
+countries_eq <- countries |>
+  st_transform(equal_area_crs)
+
+# Intersect PAs with countries and calculate overlap area
+pa_country_overlap <- st_intersection(
+  pa_country,
+  countries_eq
+) |>
+  mutate(overlap_area_km2 = as.numeric(st_area(geometry)) / 1e6) |>
+  st_drop_geometry()
+
+# Keep country with largest overlap for each PA
+pa_country_main <- pa_country_overlap |>
+  group_by(pa_id) |>
+  slice_max(overlap_area_km2, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  select(pa_id, country, iso_a3, overlap_area_km2)
+
+# Join country back to original PA layer
+pa_merge_tr_country <- pa_country |>
+  left_join(pa_country_main, by = "pa_id")
+
+pa_merge_tr_country <- pa_merge_tr_country |>
+  filter(country != "Thailand",
+         country != "Tajikistan")
+
+pa_merge_tr_country |>
+  st_drop_geometry() |>
+  count(country, sort = TRUE)
+
+pa_merge_tr_country |>
+  st_drop_geometry() |>
+  filter(transb == "yes") |>
+  count(country, sort = TRUE)
+
+#----------------------------------------------------------#
+# remove overlapping ones with CHN dataset 
+#----------------------------------------------------------#
+
+# still to do 
+
 
 #----------------------------------------------------------#
 # save as shp 
 #----------------------------------------------------------#
 
-sf::st_write(pa_merge_tr,
-             "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/HKH_wdpa_clean_IND_CHN_clip.shp",append=FALSE)
+sf::st_write(pa_merge_tr_country,
+             "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp",append=FALSE)
 
 
