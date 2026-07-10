@@ -22,7 +22,7 @@ border_segments <- sf::st_read(paste0(data_storage_path, "Output/transboundary/b
 plot(border_segments$geom)
 
 # create 10km or 100 km ? buffer around each segment
-buffer_dist <- 100000 
+buffer_dist <- 10000 
 
 segment_buffers <- sf::st_buffer(border_segments, dist = buffer_dist)
 

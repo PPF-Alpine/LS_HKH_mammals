@@ -36,6 +36,10 @@ species_list <- readxl::read_excel(
 #----------------------------------------------------------#
 # global 
 species_list|>
+  distinct(species)|>
+  nrow()
+
+species_list|>
   filter(is.na(status_summary_global))|>
   distinct(species)|>
   nrow()
@@ -54,6 +58,11 @@ species_list|>
   filter(status_summary_global=="not threatened")|>
   distinct(species)|>
   nrow()
+
+species_list |>
+  distinct(species, status_summary_global) |>
+  count(species, name = "n_statuses") |>
+  filter(n_statuses > 1)
 
 #national 
 species_list|>
@@ -74,6 +83,15 @@ species_list|>
 species_list|>
   filter(is.na(status_summary_national))|>
   distinct(species)|>
+  nrow()
+
+species_list |>
+  group_by(species) |>
+  summarise(
+    assessed_nationally = any(!is.na(status_summary_national)),
+    .groups = "drop"
+  ) |>
+  filter(!assessed_nationally) |>
   nrow()
 #----------------------------------------------------------#
 # add national global assessment -----
