@@ -111,6 +111,18 @@ dens_df_region <- bind_rows(full_df, border_df) |>
   )
 
 
+tail_stats <- dens_df_region |>
+  group_by(variable, region) |>
+  summarise(  median = median(value, na.rm = TRUE),
+    q90 = quantile(value, 0.90),
+    q95 = quantile(value, 0.95),
+    q99 = quantile(value, 0.99),
+    max = max(value),
+    .groups = "drop"
+  )
+
+tail_stats
+
 #----------------------------------------------------------#
 # boxplots
 #----------------------------------------------------------#

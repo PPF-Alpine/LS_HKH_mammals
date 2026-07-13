@@ -13,12 +13,28 @@ source(here::here("R/00_Config_file_HKH.R"))
 # load raster files
 #---------------------------------------------#
 
-species_richness_total <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
-elev_range             <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
-smallest_range         <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
-smallest_range_log <- log1p(smallest_range)
-HKH_only               <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
-uniqueness             <- rast(file.path(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
+species_richness_total<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
+elev_range<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
+smallest_range <-rast(paste0(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
+HKH_only<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
+uniqueness <- rast(paste0(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
+log_smallest_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"))
+
+elev_range_scaled <- (elev_range - global(elev_range, "min", na.rm = TRUE)[1,1]) /
+  (global(elev_range, "max", na.rm = TRUE)[1,1] -
+     global(elev_range, "min", na.rm = TRUE)[1,1])
+
+smallest_range_log_scaled <- (smallest_range_log - global(smallest_range_log, "min", na.rm = TRUE)[1,1]) /
+  (global(smallest_range_log, "max", na.rm = TRUE)[1,1] -
+     global(smallest_range_log, "min", na.rm = TRUE)[1,1])
+
+HKH_only_scaled <- (HKH_only - global(HKH_only, "min", na.rm = TRUE)[1,1]) /
+  (global(HKH_only, "max", na.rm = TRUE)[1,1] -
+     global(HKH_only, "min", na.rm = TRUE)[1,1])
+
+uniquness_scaled <- (uniqueness - global(uniqueness, "min", na.rm = TRUE)[1,1]) /
+  (global(uniqueness, "max", na.rm = TRUE)[1,1] -
+     global(uniqueness, "min", na.rm = TRUE)[1,1])
 
 crs(species_richness_total)
 
@@ -52,22 +68,22 @@ border_df <- bind_rows(
     border_v
   ),
   extract_border_values(
-    elev_range,
+    elev_range_scaled,
     "Narrow elevational range",
     border_v
   ),
   extract_border_values(
-    smallest_range_log,
-    "Small geographic range",
+    smallest_range_log_scaled,
+    "Small geographic range (log)",
     border_v
   ),
   extract_border_values(
-    HKH_only,
+    HKH_only_scaled,
     "HKH endemics",
     border_v
   ),
   extract_border_values(
-    uniqueness,
+    uniquness_scaled,
     "Uniqueness",
     border_v
   )
@@ -84,22 +100,22 @@ full_df <- bind_rows(
     "Full HKH"
   ),
   extract_raster_values(
-    elev_range,
+    elev_range_scaled,
     "Narrow elevational range",
     "Full HKH"
   ),
   extract_raster_values(
-    smallest_range_log,
-    "Small geographic range",
+    smallest_range_log_scaled,
+    "Small geographic range (log)",
     "Full HKH"
   ),
   extract_raster_values(
-    HKH_only,
+    HKH_only_scaled,
     "HKH endemics",
     "Full HKH"
   ),
   extract_raster_values(
-    uniqueness,
+    uniquness_scaled,
     "Uniqueness",
     "Full HKH"
   )
@@ -119,7 +135,7 @@ dens_df_region <- bind_rows(full_df, border_df) |>
       levels = c(
         "Species richness",
         "Narrow elevational range",
-        "Small geographic range",
+        "Small geographic range (log)",
         "HKH endemics",
         "Uniqueness"
       )

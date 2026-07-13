@@ -16,6 +16,23 @@ elev_range<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/elev_weight
 smallest_range <-rast(paste0(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
 HKH_only<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
 uniqueness <- rast(paste0(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
+log_smallest_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"))
+
+elev_range_scaled <- (elev_range - global(elev_range, "min", na.rm = TRUE)[1,1]) /
+  (global(elev_range, "max", na.rm = TRUE)[1,1] -
+     global(elev_range, "min", na.rm = TRUE)[1,1])
+
+smallest_range_log_scaled <- (smallest_range_log - global(smallest_range_log, "min", na.rm = TRUE)[1,1]) /
+  (global(smallest_range_log, "max", na.rm = TRUE)[1,1] -
+     global(smallest_range_log, "min", na.rm = TRUE)[1,1])
+
+HKH_only_scaled <- (HKH_only - global(HKH_only, "min", na.rm = TRUE)[1,1]) /
+  (global(HKH_only, "max", na.rm = TRUE)[1,1] -
+     global(HKH_only, "min", na.rm = TRUE)[1,1])
+
+uniquness_scaled <- (uniqueness - global(uniqueness, "min", na.rm = TRUE)[1,1]) /
+  (global(uniqueness, "max", na.rm = TRUE)[1,1] -
+     global(uniqueness, "min", na.rm = TRUE)[1,1])
 
 #---------------------------------------------#
 # get border segments 
@@ -25,8 +42,10 @@ uniqueness <- rast(paste0(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.t
 border_segments <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs.shp"))
 plot(border_segments$geom)
 
+# is  Equal Earth Greenwich
+
 # create 10km or 100 km ? buffer around each segment
-buffer_dist <- 100000 
+buffer_dist <- 10000 
 
 segment_buffers <- sf::st_buffer(border_segments, dist = buffer_dist)
 
@@ -36,15 +55,15 @@ segment_buffers <- sf::st_buffer(border_segments, dist = buffer_dist)
 
 biodiv_dims <- c(
   species_richness_total,
-  smallest_range,
-  elev_range,
-  HKH_only,
-  uniqueness
+  smallest_range_log_scaled,
+  elev_range_scaled,
+  HKH_only_scaled,
+  uniquness_scaled
 )
 
 names(biodiv_dims) <- c(
   "Species richness",
-  "Smallest range",
+  "Smallest geo range (log1p)",
   "Smallest elev. range",
   "HKH-only species",
   "Uniqueness"
@@ -70,24 +89,37 @@ biodiv_buffer_mean <- terra::extract(
   segment_buffers_v,
   fun = mean,
   na.rm = TRUE
-)
+) |>
+  rename_with(
+    ~ paste0(.x, "_mean"),
+    -ID
+  )
 
-# extract 90th percentile values per buffer
-biodiv_buffer_q90 <- terra::extract(
-  biodiv_dims,
-  segment_buffers_v,
-  fun = function(x, na.rm = TRUE)
-    quantile(x, 0.9, na.rm = na.rm),
-  na.rm = TRUE
-)
-
-# extract mean values per buffer
+# extract median values per buffer
 biodiv_buffer_median <- terra::extract(
   biodiv_dims,
   segment_buffers_v,
   fun = median,
   na.rm = TRUE
-)
+) |>
+  rename_with(
+    ~ paste0(.x, "_median"),
+    -ID
+  )
+
+# extract 90th percentile values per buffer
+biodiv_buffer_q90 <- terra::extract(
+  biodiv_dims,
+  segment_buffers_v,
+  fun = function(x, na.rm = TRUE) {
+    quantile(x, probs = 0.9, na.rm = na.rm, names = FALSE)
+  },
+  na.rm = TRUE
+) |>
+  rename_with(
+    ~ paste0(.x, "_q90"),
+    -ID
+  )
 
 #---------------------------------------------#
 # join and save
@@ -112,4 +144,3 @@ sf::st_write(
   delete_layer = TRUE
 )
 
-plot(transboundary_biodiv_patterns["Smallest range.x"])
