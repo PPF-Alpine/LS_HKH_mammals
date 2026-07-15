@@ -90,8 +90,8 @@ pa_merge|>
 # add columns for transboundary PA --
 #----------------------------------------------------------#
 pa_merge <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp")|>
-  select(-transb)
+  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp")|>
+  select(-transb,-country,-iso_a3)
 
 pa_merge <- pa_merge |>
   st_zm(drop = TRUE, what = "ZM") |>   # remove Z/M dimensions
@@ -122,8 +122,7 @@ pa_merge_tr <- pa_merge |>
       "yes",
       "no"
     )
-  )|>
-  select(-9)
+  )
 
 is.na(pa_merge_tr$transb)
 
@@ -173,7 +172,7 @@ pa_merge_tr_country <- pa_country |>
   left_join(pa_country_main, by = "pa_id")
 
 pa_merge_tr_country <- pa_merge_tr_country |>
-  filter(country != "Thailand",
+  filter(
          country != "Tajikistan")
 
 pa_merge_tr_country |>
