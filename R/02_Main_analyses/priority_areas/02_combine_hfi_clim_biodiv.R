@@ -104,3 +104,47 @@ p_combo <- ggplot(combo_summary, aes(x = combo, y = prop)) +
   )
 
 p_combo
+
+## how much high biodiverstiy cells fall in high hfi tertile and high velocity tertile: 
+# high biodiversity importance cells only
+high_biodiv <- class_df |>
+  dplyr::filter(biodiv_class == 3)
+
+# total number of high biodiversity cells
+n_high_biodiv <- nrow(high_biodiv)
+
+# % also in high HFI tertile
+pct_high_hfi <- high_biodiv |>
+  summarise(
+    pct = mean(hfi_class == 3) * 100
+  )
+
+# % also in high climate velocity tertile
+pct_high_climate <- high_biodiv |>
+  summarise(
+    pct = mean(climate_class == 3) * 100
+  )
+
+pct_high_hfi
+pct_high_climate
+
+high_biodiv |>
+  summarise(
+    n_high_biodiv = n(),
+    
+    n_high_hfi = sum(hfi_class == 3),
+    pct_high_hfi = mean(hfi_class == 3) * 100,
+    
+    n_high_climate = sum(climate_class == 3),
+    pct_high_climate = mean(climate_class == 3) * 100,
+    
+    n_high_both = sum(hfi_class == 3 & climate_class == 3),
+    pct_high_both = mean(hfi_class == 3 & climate_class == 3) * 100
+  )
+
+class_df |>
+  summarise(
+    n_total = n(),
+    n_high_both = sum(climate_class == 3 & hfi_class == 3),
+    pct_high_both = mean(climate_class == 3 & hfi_class == 3) * 100
+  )

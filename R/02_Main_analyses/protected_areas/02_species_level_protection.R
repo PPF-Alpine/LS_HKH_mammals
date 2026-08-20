@@ -42,6 +42,7 @@ total_average <- species_list_filt |>
   )
 
 total_average
+
 #----------------------------------------------------------#
 # Globally threatened species:
 # average protected range
