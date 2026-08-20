@@ -15,6 +15,7 @@ smallest_range         <- rast(file.path(data_storage_path, "Output/biodiv_dimen
 HKH_only               <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
 uniqueness             <- rast(file.path(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
 
+
 #---------------------------------------------#
 # prepare border polygon
 #---------------------------------------------#
@@ -99,6 +100,4 @@ border_difference <- border_comparison |>
 
 border_difference
 
-#---------------------------------------------#
-# spatially : where are these areas 
-#---------------------------------------------#
+

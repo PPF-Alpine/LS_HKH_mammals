@@ -1,5 +1,5 @@
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # 0. load files  -----
@@ -180,3 +180,21 @@ species_border_threat <- species_border|>
 
   
 species_border_threat
+
+
+# no border
+species_no_border <- border |>
+  pivot_longer(
+    cols = starts_with("border_id_"),
+    names_to = "border_id",
+    values_to = "presence"
+  ) |>
+  group_by(species) |>
+  filter(all(presence == 0)) |>
+  summarise(
+    .groups = "drop"
+  )
+
+species_no_border <- border |>
+  filter(if_all(starts_with("border_id_"), ~ .x == 0)) |>
+  select(species)
