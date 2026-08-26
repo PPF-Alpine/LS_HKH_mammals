@@ -23,19 +23,23 @@ ggplot(
   geom_quasirandom(
     width = 0.15,
     alpha = 0.6,
-    size = 1.5,
+    size = 2,
     colour = "#be64ac"
   ) +
-  geom_boxplot(
+  geom_violin(
     width = 0.1,
-    outlier.shape = NA,
-    fill = "grey90"
+    fill = NA,          # transparent
+    colour = "black",
+    linewidth = 0.4
   ) +
   theme_bw() +
   labs(
     y = "Protected range overlap (%)",
     x = NULL
   )
+
+
+
 
 
 ggplot(

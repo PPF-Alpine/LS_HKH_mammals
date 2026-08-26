@@ -49,7 +49,7 @@ names(layers) <- c(
   "clim_velocity"
 )
 
-
+buffer_dist <- 10000
 #----------------------------------------------------------#
 # create buffer around segments  
 #----------------------------------------------------------#
@@ -92,6 +92,7 @@ buffer_stats <- vals |>
 #----------------------------------------------------------#
 # save as xlsx
 #----------------------------------------------------------#
+
 writexl::write_xlsx(buffer_stats,paste0(data_storage_path,"Output/priority_indices/dataframes/buffer_stats_border.xlsx"))
 
 
