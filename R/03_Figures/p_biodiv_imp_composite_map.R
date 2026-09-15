@@ -181,10 +181,10 @@ p_biodiv
 # legends 
 legend_clim_hfi <- make_bivar_legend(
   xlab = "Human footprint",
-  ylab = "Climate velocity")
+  ylab = "Temperature velocity")
 
 legend_bio_clim <- make_bivar_legend(
-  xlab = "Climate velocity",
+  xlab = "Temperature velocity",
   ylab = "Biodiversity")
 
 legend_bio_hfi <- make_bivar_legend(
@@ -301,7 +301,80 @@ combined_all
 ggsave(
   filename = file.path(data_storage_path, "Output/priority_indices/biodiv_imp_bivariat_2.jpeg"),
   plot = combined_all,
+  width = 14,
+  height = 8,
+  dpi = 300
+)
+
+ggsave(
+  filename = file.path(data_storage_path, "Output/priority_indices/biodiv_imp_bivariat_2.svg"),
+  plot = combined_all,
   width = 12,
   height = 12,
   dpi = 300
 )
+
+
+###########################TEST##################################
+# Make maps and legends more compact
+p_biodiv <- p_biodiv +
+  theme(plot.margin = margin(0, 0, -5, 0))
+
+p_full_bio_clim <- p_full_bio_clim +
+  theme(plot.margin = margin(0, 0, -8, 0))
+
+p_full_bio_hfi <- p_full_bio_hfi +
+  theme(plot.margin = margin(0, 0, -8, 0))
+
+p_full_clim_hfi <- p_full_clim_hfi +
+  theme(plot.margin = margin(0, 0, -8, 0))
+
+# Slightly larger bivariate legends
+legend_bio_clim <- legend_bio_clim +
+  theme(
+    plot.margin = margin(-8, 10, 0, 10),
+    axis.title = element_text(size = 9),
+    axis.text = element_text(size = 8)
+  )
+
+legend_bio_hfi <- legend_bio_hfi +
+  theme(
+    plot.margin = margin(-8, 10, 0, 10),
+    axis.title = element_text(size = 9),
+    axis.text = element_text(size = 8)
+  )
+
+legend_clim_hfi <- legend_clim_hfi +
+  theme(
+    plot.margin = margin(-8, 10, 0, 10),
+    axis.title = element_text(size = 9),
+    axis.text = element_text(size = 8)
+  )
+
+# Give the legends slightly more space
+panel_bio_clim <- p_full_bio_clim / legend_bio_clim +
+  plot_layout(heights = c(1, 0.23))
+
+panel_bio_hfi <- p_full_bio_hfi / legend_bio_hfi +
+  plot_layout(heights = c(1, 0.23))
+
+panel_clim_hfi <- p_full_clim_hfi / legend_clim_hfi +
+  plot_layout(heights = c(1, 0.23))
+
+bottom_row <- panel_bio_clim | panel_bio_hfi | panel_clim_hfi
+
+combined_all <- p_biodiv / bottom_row +
+  plot_layout(heights = c(0.80, 1.10))
+
+x11(width = 14, height = 8)
+combined_all
+
+
+ggsave(
+  filename = file.path(data_storage_path, "Output/priority_indices/biodiv_imp_bivariat_2.jpeg"),
+  plot = combined_all,
+  width = 14,
+  height = 8,
+  dpi = 300
+)
+

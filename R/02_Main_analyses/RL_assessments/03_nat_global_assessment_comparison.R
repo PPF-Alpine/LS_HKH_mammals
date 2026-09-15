@@ -31,6 +31,17 @@ species_list <- readxl::read_excel(
     year_assessed_global, status_code_global, status_summary_global
   ) |>
   mutate(across(everything(), ~ na_if(.x, "NA")))
+
+
+
+species_list <- read_excel(
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
+  )
+)
+
+
 #----------------------------------------------------------#
 # how many are listed globally and nationally--
 #----------------------------------------------------------#
@@ -201,6 +212,103 @@ rl_comp |>
   mutate(
     prop = n / sum(n)
   )
+
+#----------------------------------------------------------#
+#   comparison among national assessemnts
+#----------------------------------------------------------#
+
+
+library(dplyr)
+library(stringr)
+
+national_assessments <- species_list |>
+  mutate(
+    status_code_national = str_to_upper(
+      str_trim(as.character(status_code_national))
+    ),
+    country_nat_ass = str_trim(
+      as.character(country_nat_ass)
+    ),
+    status_code_national = na_if(status_code_national, ""),
+    status_code_national = replace(
+      status_code_national,
+      status_code_national %in% c("NA", "N/A", "NULL"),
+      NA_character_
+    )
+  ) |>
+  filter(
+    !is.na(status_code_national),
+    !is.na(country_nat_ass),
+    country_nat_ass != ""
+  ) |>
+  distinct(
+    species,
+    country_nat_ass,
+    status_code_national,
+    .keep_all = TRUE
+  )
+
+
+species_category_comparison <- national_assessments |>
+  group_by(species, order, family) |>
+  summarise(
+    n_countries_assessed = n_distinct(country_nat_ass),
+    n_categories = n_distinct(status_code_national),
+    
+    countries = paste(
+      sort(unique(country_nat_ass)),
+      collapse = "; "
+    ),
+    
+    categories = paste(
+      sort(unique(status_code_national)),
+      collapse = "; "
+    ),
+    
+    country_category = paste(
+      country_nat_ass,
+      status_code_national,
+      sep = ": ",
+      collapse = "; "
+    ),
+    
+    differently_assessed = n_categories > 1,
+    .groups = "drop"
+  )
+
+
+species_different_categories <- species_category_comparison |>
+  filter(
+    n_countries_assessed >= 2,
+    differently_assessed
+  ) |>
+  arrange(desc(n_categories), species)
+
+species_different_categories
+
+comparison_summary <- species_category_comparison |>
+  filter(n_countries_assessed >= 2) |>
+  summarise(
+    n_species_compared = n(),
+    n_differently_assessed = sum(differently_assessed),
+    pct_differently_assessed =
+      100 * n_differently_assessed / n_species_compared
+  )
+
+comparison_summary
+
+summary_all_assessed <- species_category_comparison |>
+  summarise(
+    n_species_with_assessment = n(),
+    n_differently_assessed = sum(differently_assessed),
+    pct_of_all_assessed =
+      100 * n_differently_assessed /
+      n_species_with_assessment
+  )
+
+summary_all_assessed
+
+
 #----------------------------------------------------------#
 #   save
 #----------------------------------------------------------#
