@@ -88,12 +88,19 @@ pa_overlap <- purrr::map_dfr(
 )
 
 
+length(unique(pa_overlap$species))
+
+pa_overlap_subset <- pa_overlap|>
+  filter(species %in% species_list$sciname) |>
+  distinct(species, .keep_all = TRUE)
+
+
 #---------------------------------------------#
 # save to species metadata folder
 #---------------------------------------------#
 
 writexl::write_xlsx(
-  pa_overlap,
+  pa_overlap_subset,
   file.path(data_storage_path, "Datasets/species_list/species_metadata/species_protected_area_overlap.xlsx")
 )
 
