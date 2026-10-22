@@ -56,6 +56,27 @@ get_elev_limits <- function(species_list, sciname) {
   )
 }
 
+## NEW ### 
+get_elev_limits <- function(species_list, sci) {
+  row <- species_list |>
+    filter(sciname == sci) |>
+    distinct(min_elevation, max_elevation)
+  
+  if (nrow(row) != 1) {
+    stop("Missing or conflicting elevation limits for: ", sci)
+  }
+  
+  lims <- list(
+    min = as.numeric(row$min_elevation),
+    max = as.numeric(row$max_elevation)
+  )
+  
+  if (any(!is.finite(c(lims$min, lims$max))) || lims$min > lims$max) {
+    stop("Invalid elevation limits for: ", sci)
+  }
+  
+  lims
+}
 # -------------------------
 # 5) Align rasters (project/resample dem_crop to presence grid if needed)
 # -------------------------

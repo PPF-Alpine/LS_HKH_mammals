@@ -7,35 +7,74 @@ library(dplyr)
 library(tibble)
 
 
-# ❗ rewrite config file for both datastorage paths
 source(here::here("R/00_Config_file.R"))
-dem <- rast("~/Desktop/Datasets/Mountains/DEM/DEM for Lotta/GMTED2010_30.tiff")
-species_list <- readxl::read_excel(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/full_species_LS.xlsx"))|>
-  rename(sciname=species)
 
-source(here::here("R/00_Config_file_HKH.R"))
+# Ensure your refinement functions are also loaded before running the loop
+
+dem <- terra::rast(
+  "~/Desktop/Datasets/Mountains/DEM/DEM for Lotta/GMTED2010_30.tiff"
+)
+
+species_list <- readxl::read_excel(
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
+  )
+) |>
+  rename(sciname = species)
+
+mammals_multi <- sf::st_read(
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/MDD_downloads/mammals_raw.gpkg"
+  )
+)
 
 #----------------------------------------------------------#
-# ♻ RUN LOOP FOR ALL SPECIES -----
+# ♻ FOR ALL SPECIES -----
 #------------------------------------------------
 
-# functions in function folder
+# Record empty geometries before excluding them
+species_empty_geometry <- mammals_multi |>
+  filter(sf::st_is_empty(geom)) |>
+  sf::st_drop_geometry() |>
+  distinct(sciname)
 
-species_list <- species_list |>
+mammals_multi <- mammals_multi |>
+  filter(!sf::st_is_empty(geom)) |>
+  sf::st_transform(crs = terra::crs(dem))
+
+# Species without usable polygons
+species_not_in_mammals_multi <- species_list |>
+  distinct(sciname) |>
+  filter(!sciname %in% mammals_multi$sciname)
+
+species_not_in_mammals_multi
+
+species_to_process <- species_list |>
   filter(sciname %in% mammals_multi$sciname)
 
-# run the functions for all species 
-res <- run_all_species(mammals_multi, species_list, dem, data_storage_path)
-res$out_dir   #
-res$errors  
+# Run elevational refinement
+res <- run_all_species(
+  mammals_multi,
+  species_to_process,
+  dem,
+  data_storage_path
+)
+
+res$out_dir
+res$errors
+
+
+
+
+
+
 
 #----------------------------------------------------------#
 # ♻ FOR INDIVIDUAL SPECIES -----
 #------------------------------------------------
-#----------------------------------------------------------#
 #  rasterize species distribution  -----
-#----------------------------------------------------------#
-all_sciname <- unique(species_list$sciname)
 
 # mammals_multi: sf with columns sciname + MULTIPOLYGON
 # dem: SpatRaster (template grid)
@@ -73,7 +112,7 @@ elev_max <- as.numeric(sciname_elev$average_max_elevation[1])
 
 
 if (!compareGeom(mammal_raster, dem_sci_crop, stopOnError = FALSE)) {
-  # Reproject if CRS differs, then resample to the mammal grid
+  # Reproject if CRS differs, then resample to  mammal grid
   if (!identical(crs(mammal_raster), crs(dem_sci_crop))) {
     dem_sci_crop <- project(dem_sci_crop, mammal_raster)
   }

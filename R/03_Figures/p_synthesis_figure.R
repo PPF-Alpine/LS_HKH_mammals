@@ -60,6 +60,18 @@ glob <- rast(
   )
 )
 
+plot(glob)
+
+
+dem <- rast(
+  file.path(
+    data_storage_path,
+    "Datasets/DEM_HKH/DEM_HKH.tif"
+  )
+)
+
+plot(dem)
+
 # number of transboundary species per border segment
 seg_id_richness_all <- species_list_transb |>
   group_by(seg_id) |>
@@ -234,6 +246,7 @@ pa_r <- rasterize(
   background = 0
 )
 
+plot(pa_r)
 
 #----------------------------------------------------------#
 # classify protection gap
@@ -482,3 +495,253 @@ ggsave(
   dpi = 300,
   bg = "white"
 )
+
+
+#==========================================================#
+# ONLY border shared species + protected/unprotected
+#==========================================================#
+dem <- rast(
+  file.path(
+    data_storage_path,
+    "Datasets/DEM_HKH/DEM_HKH.tif"
+  )
+)
+
+plot(dem)
+
+
+pa_plot <- pa |>
+  st_transform(
+    st_crs(crs(biodiv_imp))
+  )
+
+pa_v <- vect(pa_plot)
+
+
+# Extract protected sections of the border, retaining richness
+# Use planar geometry operations
+sf_use_s2(FALSE)
+
+pa_clean <- pa_plot |>
+  st_transform(st_crs(biodiv_imp)) |>
+  st_make_valid()
+
+border_protected <- st_intersection(
+  border_plot |>
+    st_transform(st_crs(pa_clean)) |>
+    st_make_valid(),
+  st_union(pa_clean)
+)
+
+# Restore spherical geometry operations
+sf_use_s2(TRUE)
+
+# 
+onlyborder <- ggplot() +
+  tidyterra::geom_spatraster(
+    data = dem,
+    maxcell = 500000
+  ) +
+  scale_fill_gradientn(
+    colours = c( "#E8E5D2",  # pale cream
+                 "#E8DFB1",
+                 "#E3D292",  # light beige
+                 "#C6B58C",
+                 "#A99B82",  # sandy brown
+                 "#D8D5CA",
+                 "#F5F4EF",
+                 "#FFFFFF"),
+    na.value = "transparent",
+    guide = "none"
+  ) +
+  
+  geom_sf(
+    data = border_plot,
+    aes(linewidth = richness),
+    colour = "black",
+    lineend = "round",
+    na.rm = TRUE
+  ) +
+  geom_sf(
+    data = border_protected,
+    aes(linewidth = richness, colour = "Protected"),
+    lineend = "round",
+    na.rm = TRUE,
+    show.legend = c(colour = TRUE, linewidth = FALSE)
+  ) +
+  scale_linewidth(
+    range = c(0.15, 2.8),
+    name = "Shared species across HKH countries"
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c("Protected" = "#19A34A")
+  ) +
+  guides(
+    linewidth = guide_legend(order = 1),
+    colour = guide_legend(
+      order = 2,
+      override.aes = list(linewidth = 1.5)
+    )
+  ) +
+  coord_sf(
+    crs = st_crs(border_plot),
+    expand = FALSE
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(
+      size = 12,
+      face = "bold",
+      hjust = 0
+    ),
+    legend.title = element_text(size = 18),
+    legend.text = element_text(size = 15)
+  )
+
+plot(onlyborder)
+
+
+ggsave(
+  filename = file.path(
+    data_storage_path,
+    "Output/synthesis/onlyborder_protected.svg"
+  ),
+  plot = onlyborder,
+  width = 18,
+  height = 10,
+  dpi = 300,
+  bg = "white"
+)
+
+
+glob_bg <- terra::ifel(!is.na(glob), 1, NA)
+
+svg(
+  filename = file.path(
+    data_storage_path,
+    "Output/synthesis/grey_hkh.svg"
+  ),
+  width = 18,
+  height = 10
+)
+
+plot(
+  glob_bg,
+  col = "grey68",
+  legend = FALSE,
+  axes = FALSE,
+  box = FALSE,
+  main = ""
+)
+
+dev.off()
+
+
+# Close the SVG device opened before the error
+dev.off()
+
+# Load world polygons
+world <- rnaturalearth::ne_countries(
+  scale = "small",
+  returnclass = "sf"
+)
+
+svg(
+  filename = file.path(
+    data_storage_path,
+    "Output/synthesis/grey_world.svg"
+  ),
+  width = 18,
+  height = 10
+)
+
+par(mar = c(0, 0, 0, 0))
+
+plot(
+  sf::st_geometry(world),
+  col = "grey68",
+  border = NA,
+  axes = FALSE,
+  main = ""
+)
+
+dev.off()
+
+
+
+world_round <- world |>
+  sf::st_transform("+proj=robin +datum=WGS84 +units=m") |>
+  sf::st_make_valid() |>
+  sf::st_union()
+
+svg(
+  filename = file.path(
+    data_storage_path,
+    "Output/synthesis/grey_world_round.svg"
+  ),
+  width = 18,
+  height = 10,
+  bg = "transparent"
+)
+
+par(mar = c(0, 0, 0, 0))
+
+plot(
+  world_round,
+  col = "grey68",
+  border = NA,
+  axes = FALSE,
+  main = ""
+)
+
+dev.off()
+
+
+
+# Central 20% of the raster extent
+e <- ext(glob)
+cx <- (xmin(e) + xmax(e)) / 2
+cy <- (ymin(e) + ymax(e)) / 2
+
+crop_extent <- ext(
+  cx - 0.1 * (xmax(e) - xmin(e)),
+  cx + 0.1 * (xmax(e) - xmin(e)),
+  cy - 0.1 * (ymax(e) - ymin(e)),
+  cy + 0.1 * (ymax(e) - ymin(e))
+)
+
+glob_crop <- crop(glob, crop_extent)
+
+# Coarsen cells to make the raster structure visible
+glob_crop <- aggregate(
+  glob_crop,
+  fact = 5,
+  fun = "mean",
+  na.rm = TRUE
+)
+
+svg(
+  filename = file.path(
+    data_storage_path,
+    "Output/synthesis/raster_example.svg"
+  ),
+  width = 5,
+  height = 5,
+  bg = "transparent"
+)
+
+par(mar = c(0, 0, 0, 0))
+
+plot(
+  glob_crop,
+  col = viridisLite::viridis(100),
+  legend = FALSE,
+  axes = FALSE,
+  box = FALSE,
+  main = "",
+  smooth = FALSE
+)
+
+dev.off()

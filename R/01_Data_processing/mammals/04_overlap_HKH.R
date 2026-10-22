@@ -1,128 +1,126 @@
 library(terra)
-library(stringr)
-library(terra)
-library(sf)
+library(dplyr)
 library(stringr)
 library(purrr)
-library(dplyr)
 library(tibble)
 
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
-dem_crop <- rast(paste0(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
-template<-dem_crop
+#----------------------------------------------------------#
+# 1. Read species list and HKH template
+#----------------------------------------------------------#
 
-#---------------------------------------------#
-# Step 0: set paths & template
-#---------------------------------------------#
-species_from_file <- function(path, with_space = FALSE) {
-  bn <- file_path_sans_ext(basename(path))
-  parts <- strsplit(bn, "_", fixed = TRUE)[[1]]
-  sp <- parts[1:min(2, length(parts))]              # first two tokens
-  if (with_space) paste(sp, collapse = " ") else paste(sp, collapse = "_")
-}
+species_list <- readxl::read_excel(
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
+  )
+) |>
+  rename(sciname = species)
 
-align_to_dem <- function(r, template) {
-  if (!identical(crs(r), crs(template))) r <- project(r, template, method = "near")
-  r <- resample(r, template, method = "near")
-  r <- extend(r, template)
-  r <- ifel(is.na(r), 0, r)
-  r
-}
-
-#---------------------------------------------#
-# Step 1: read all rasters
-#---------------------------------------------#
-in_dir <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
-files  <- list.files(in_dir, pattern = "\\.tif$", full.names = TRUE)
-message("Found ", length(files), " rasters.")
-
-## do in subests
-in_dir  <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
-in_dir  <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles","missing_species")
-files   <- list.files(in_dir, pattern = "\\.tif$", full.names = TRUE)
-n_files <- length(files)
-message("Found ", n_files, " rasters.")
-
-# choose a block of files (300 max is too much already)
-# 1-100 works
-block    <- 1:58
-files_subset <- files[block]
-
-# check how many actually exist (useful at the end of the folder)
-files_subset <- files_subset[!is.na(files_subset)]
-
-
-#---------------------------------------------#
-# Step 2: align each raster to DEM (CRS/res/extent)
-#         (needed so they can be stacked)
-#---------------------------------------------#
-ras_aligned <- lapply(files_subset, function(fp) {
-  r <- rast(fp)
-  r <- align_to_dem(r, dem_crop)
-  names(r) <- species_from_file(fp, with_space = FALSE)  # use "_" to be safe for layer names
-  r
-})
-gc()
-
-# Ensure unique names 
-ln <- vapply(ras_aligned, function(r) names(r), character(1))
-if (any(duplicated(ln))) {
-  names(ras_aligned) <- make.unique(ln, sep = "_")
-  for (i in seq_along(ras_aligned)) names(ras_aligned[[i]]) <- names(ras_aligned)[i]
-}
-
-#---------------------------------------------#
-# Step 3: stack them
-#---------------------------------------------#
-stk <- rast(ras_aligned)
-gc()
-# from here can be saved and stack can be further used to 
-# 1. calculate richness
-# 2. calculate endemism
-
-#---------------------------------------------#
-# Step 4: mask with DEM extent (which is HKH boundary)
-#   (crop to extent + mask out DEM NAs)
-#---------------------------------------------#
-
-# dataframe with number and percentage of cells that fall within HKH boundary for each species 
-
-stk <- crop(stk, template)
-gc()
-stk_masked <- mask(stk, template)
-gc()
-
-#---------------------------------------------#
-# Step 5: endemism in hkh 
-#---------------------------------------------#
-
-# species cell counts within HKH and total
-total_cells <- as.numeric(global(stk,        fun = "sum", na.rm = TRUE)[,1])
-hkh_cells   <- as.numeric(global(stk_masked, fun = "sum", na.rm = TRUE)[,1])
-
-# Area 
-cell_km2 <- cellSize(template, unit = "km")
-
-total_area_km2 <- as.numeric(global(stk        * cell_km2, "sum", na.rm = TRUE)[,1])
-hkh_area_km2   <- as.numeric(global(stk_masked * cell_km2, "sum", na.rm = TRUE)[,1])
-
-# Combine into one dataframe 
-res <- tibble(
-  species = names(stk),
-  total_cells    = total_cells,
-  hkh_cells      = hkh_cells,
-  pct_in_HKH_cells = if_else(total_cells > 0, 100 * hkh_cells / total_cells, NA_real_),
-  total_area_km2 = total_area_km2,
-  hkh_area_km2   = hkh_area_km2,
-  pct_in_HKH_area = if_else(total_area_km2 > 0, 100 * hkh_area_km2 / total_area_km2, NA_real_)
+template <- rast(
+  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
 )
 
-# Sort by species with highest % in HKH (optional)
-res <- res |>
-  arrange(desc(pct_in_HKH_area))
+# Calculate HKH grid-cell areas once
+hkh_cell_area <- cellSize(template, unit = "km")
 
-out_path <- file.path(data_storage_path, "Datasets/species_list/species_endemism/species_endemism_missing_sp.csv")
+#----------------------------------------------------------#
+# 2. Select one raster per species in the species list
+#----------------------------------------------------------#
 
-# Save as CSV
-write_csv(res, out_path)
+files <- list.files(
+  file.path(data_storage_path, "Datasets/species_list/rasterfiles"),
+  pattern = "\\.tif$",
+  full.names = TRUE
+)
+
+raster_files <- tibble(
+  file = files,
+  sciname = basename(files) |>
+    tools::file_path_sans_ext() |>
+    str_extract("^[^_]+_[^_]+") |>
+    str_replace_all("_", " ")
+) |>
+  filter(sciname %in% species_list$sciname) |>
+  distinct(sciname, .keep_all = TRUE)
+
+# Check species without a matching raster
+missing_rasters <- species_list |>
+  distinct(sciname) |>
+  anti_join(raster_files |> select(sciname), by = "sciname")
+
+missing_rasters
+
+message(
+  nrow(raster_files), " species will be processed; ",
+  nrow(missing_rasters), " species have no matching raster."
+)
+
+#----------------------------------------------------------#
+# 3. Calculate full-range and HKH areas per species
+#----------------------------------------------------------#
+
+res <- map2_dfr(
+  raster_files$file,
+  raster_files$sciname,
+  function(fp, sci) {
+    
+    message("Processing: ", sci)
+    
+    r <- rast(fp)
+    
+    # Full elevationally refined range, before clipping to HKH
+    total_cells <- global(r, "sum", na.rm = TRUE)[1, 1]
+    
+    total_area <- global(
+      r * cellSize(r, unit = "km"),
+      "sum",
+      na.rm = TRUE
+    )[1, 1]
+    
+    # Align species raster to the HKH template
+    if (!same.crs(r, template)) {
+      r_hkh <- project(r, template, method = "near")
+    } else {
+      r_hkh <- resample(r, template, method = "near")
+    }
+    
+    # Exclude cells where the HKH template is NA
+    r_hkh <- mask(r_hkh, template)
+    
+    hkh_cells <- global(r_hkh, "sum", na.rm = TRUE)[1, 1]
+    
+    hkh_area <- global(
+      r_hkh * hkh_cell_area,
+      "sum",
+      na.rm = TRUE
+    )[1, 1]
+    
+    tibble(
+      species = sci,
+      total_cells,
+      hkh_cells,
+      total_area_km2 = total_area,
+      hkh_area_km2 = hkh_area,
+      pct_in_HKH_area = if (total_area > 0) {
+        100 * hkh_area / total_area
+      } else {
+        NA_real_
+      }
+    )
+  }
+)
+
+#----------------------------------------------------------#
+# 4. Save results
+#----------------------------------------------------------#
+
+out_path <- file.path(
+  data_storage_path,
+  "Datasets/species_list/species_metadata/hkh_mammals_area.csv"
+)
+
+dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
+
+readr::write_csv(res, out_path)
