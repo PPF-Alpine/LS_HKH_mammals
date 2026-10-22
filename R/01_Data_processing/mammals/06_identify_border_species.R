@@ -3,76 +3,298 @@
 # identify border species 
 #---------------------------------------------#
 
+#
+# install.packages("exactextractr") 
 
-# 
 library(sf)
 library(terra)
 library(dplyr)
 library(purrr)
-library(tidyr)
-library(rnaturalearth)
+library(stringr)
+library(tibble)
+library(exactextractr)
 
-
-# Load configuration file
 source(here::here("R/00_Config_file.R"))
-#---------------------------------------------#
-# get border segments
-#---------------------------------------------#
 
-# border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/full_borderlenght_countrypairs_HKH.gpkg"))
-border <- sf::st_read(paste0(data_storage_path, "Output/transboundary/borders_segments_100_countrypairs_HKH.gpkg"))
+#----------------------------------------------------------#
+# segment buffers and HKH boundary
+#----------------------------------------------------------#
 
-# ➡️ better use border segments ? 
+buffers <- st_read(
+  file.path(
+    data_storage_path,
+    "Datasets/GADM/segment_buffers_10_GADM.shp"
+  )
+) |>
+  rename(
+    country_a = contry_,
+    country_b = cntry_b,
+    country_pair = cntry_p,
+    border_part_id = brdr_p_
+  ) |>
+  st_make_valid() |>
+  select(seg_id, country_a, country_b, country_pair) |>
+  group_by(seg_id, country_a, country_b, country_pair) |>
+  summarise(.groups = "drop")
 
-plot(border$geom)
+stopifnot(!anyDuplicated(buffers$seg_id))
 
-#---------------------------------------------#
-# create buffer around segments
-#---------------------------------------------#
-# Projected CRS: WGS 84 / Equal Earth Greenwich
-border_m <- st_transform(border, 8857) # Equal Earth, meters
+hkh <- st_read(
+  file.path(
+    data_storage_path,
+    "Datasets/HKH_boundary/HKH_Boundary.shp"
+  )
+) |>
+  st_transform(st_crs(buffers)) |>
+  st_make_valid() |>
+  st_geometry() |>
+  st_union()
 
-# create 10 km buffer
-border_buffer <- st_buffer(border_segments_m, dist = 10000)
 
+#----------------------------------------------------------#
+# clip buffers to HKH and prepare extraction polygons
+#----------------------------------------------------------#
 
+buffers <- st_intersection(buffers, hkh)
+buffers <- buffers[!st_is_empty(buffers), ]
 
-buffer_dist <- 10000  # meters = 10km 
+buffer_info <- st_drop_geometry(buffers)
 
-border_buffer <- st_buffer(border, dist = buffer_dist)
-plot(border_buffer$geom)
+# Combine overlapping buffers for the species-level total
+border_union <- st_union(st_geometry(buffers))
 
-#---------------------------------------------#
-# get species list and raster files
-#---------------------------------------------#
+zones <- bind_rows(
+  st_sf(zone = "hkh", geometry = hkh),
+  
+  st_sf(zone = "all_borders", geometry = border_union),
+  
+  buffers |>
+    mutate(zone = paste0("segment_", seg_id)) |>
+    select(zone)
+)
+
+#----------------------------------------------------------#
+# species list and rasters
+#----------------------------------------------------------#
 
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/full_species_LS.xlsx")
-)
-
-target_species <- unique(species_list$species)
-target_keys <- str_replace_all(target_species, " ", "_")
-
-in_dir <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
+  )
+) |>
+  rename(sciname = species)
 
 files <- list.files(
-  in_dir,
-  pattern = "_elev_masked\\.tif$",
-  full.names = TRUE
+  file.path(data_storage_path, "Datasets/species_list/rasterfiles"),
+  pattern = "\\.tif$",
+  full.names = TRUE,
+  ignore.case = TRUE
 )
 
-# keep only rasters matching species list
-file_species_keys <- tools::file_path_sans_ext(basename(files)) |>
-  str_remove("_elev_masked$")
+raster_files <- tibble(
+  file = files,
+  sciname = basename(files) |>
+    tools::file_path_sans_ext() |>
+    str_extract("^[^_]+_[^_]+") |>
+    str_replace_all("_", " ")
+) |>
+  filter(sciname %in% species_list$sciname) |>
+  distinct(sciname, .keep_all = TRUE)
 
-files_subset <- files[file_species_keys %in% target_keys]
+stopifnot(nrow(raster_files) > 0)
 
-message("Found ", length(files_subset), " rasters for target species.")
+#----------------------------------------------------------#
+#  extraction polygons 
+#----------------------------------------------------------#
+
+reference_raster <- rast(raster_files$file[1])
+
+zones_r <- st_transform(zones, terra::crs(reference_raster))
+
+hkh_extent <- terra::ext(
+  terra::vect(zones_r[zones_r$zone == "hkh", ])
+)
+
+#----------------------------------------------------------#
+# Calculate presence and overlap for one species
+#----------------------------------------------------------#
+
+analyse_border_overlap <- function(fp, sci) {
+  
+  message("Processing: ", sci)
+  
+  r <- rast(fp)
+  
+  if (!terra::same.crs(r, reference_raster)) {
+    stop("Different raster CRS for: ", sci)
+  }
+  
+  stopifnot(nlyr(r) == 1)
+  
+  # Restrict processing to the HKH bounding rectangle
+  r <- crop(r, hkh_extent)
+  
+  # Presence cells expressed as area in km²
+  species_area <- ifel(
+    r > 0,
+    cellSize(r, unit = "km"),
+    0
+  )
+  names(species_area) <- "area_km2"
+  
+  # Fractional cell coverage is included in the area sums
+  overlap <- exactextractr::exact_extract(
+    species_area,
+    zones_r,
+    fun = "sum",
+    progress = FALSE,
+    max_cells_in_memory = 3e6
+  )
+  
+  areas <- setNames(overlap, zones_r$zone)
+  
+  hkh_area <- unname(areas["hkh"])
+  border_area <- unname(areas["all_borders"])
+  
+  segment_areas <- unname(
+    areas[paste0("segment_", buffer_info$seg_id)]
+  )
+  
+  by_segment <- buffer_info |>
+    mutate(
+      species = sci,
+      species_area_HKH_km2 = hkh_area,
+      overlap_area_km2 = segment_areas,
+      presence = overlap_area_km2 > 0,
+      pct_HKH_range_in_segment = if (hkh_area > 0) {
+        100 * overlap_area_km2 / hkh_area
+      } else {
+        NA_real_
+      }
+    )
+  
+  species_summary <- tibble(
+    species = sci,
+    species_area_HKH_km2 = hkh_area,
+    overlap_area_borders_km2 = border_area,
+    border = border_area > 0,
+    pct_HKH_range_in_borders = if (hkh_area > 0) {
+      100 * border_area / hkh_area
+    } else {
+      NA_real_
+    },
+    n_segments_present = sum(by_segment$presence)
+  )
+  
+  list(
+    by_segment = by_segment,
+    species_summary = species_summary
+  )
+}
+
+#----------------------------------------------------------#
+# test for one species
+#----------------------------------------------------------#
+
+system.time({
+  test <- analyse_border_overlap(
+    raster_files$file[1],
+    raster_files$sciname[1]
+  )
+})
+
+test$species_summary
+test$by_segment |> filter(presence)
+
+#----------------------------------------------------------#
+# run all 
+#----------------------------------------------------------#
+
+results <- map2(
+  raster_files$file,
+  raster_files$sciname,
+  safely(analyse_border_overlap)
+)
+
+errors <- map2_dfr(
+  results,
+  raster_files$sciname,
+  function(x, sci) {
+    if (is.null(x$error)) return(tibble())
+    
+    tibble(
+      species = sci,
+      error_message = conditionMessage(x$error)
+    )
+  }
+)
+
+successful <- results |>
+  map("result") |>
+  compact()
+
+if (length(successful) == 0) {
+  stop("No successful results. Inspect errors.")
+}
+
+presence_long <- map_dfr(successful, "by_segment")
+species_border_summary <- map_dfr(successful, "species_summary")
+
+errors
+
+# Species occurring in at least one border buffer
+species_border_summary |>
+  filter(border)
+
+segment_summary <- presence_long |>
+  group_by(seg_id, country_a, country_b, country_pair) |>
+  summarise(
+    n_species = n_distinct(species[presence %in% TRUE]),
+    species_present = paste(
+      sort(unique(species[presence %in% TRUE])),
+      collapse = "; "
+    ),
+    .groups = "drop"
+  )
+
+segment_summary
+
+#----------------------------------------------------------#
+# save
+#----------------------------------------------------------#
+
+out_dir <- file.path(data_storage_path, "Datasets/species_list/species_metadata")
+
+readr::write_csv(
+  presence_long,
+  file.path(out_dir, "species_by_border_segment.csv")
+)
+
+readr::write_csv(
+  species_border_summary,
+  file.path(out_dir, "species_border_summary.csv")
+)
+
+readr::write_csv(
+  segment_summary,
+  file.path(out_dir, "segment_summary.csv")
+)
 
 
-#---------------------------------------------#
-# extract species present in border buffer 
-#---------------------------------------------#
+readr::write_csv(
+  errors,
+  file.path(out_dir, "species_border_errors.csv")
+)
+
+
+
+
+
+
+
+########################### OLD ################################
+
 
 # test 
 # files_subset <- files_subset[1:10]

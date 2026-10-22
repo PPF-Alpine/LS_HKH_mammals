@@ -147,14 +147,14 @@ pairwise_borders <- pairwise_borders |>
   arrange(border_part_id) |>
   mutate(border_part_id = row_number())
 
-
+x11()
+plot(pairwise_borders)
 #----------------------------------------------------------#
 # there is a gap between the china nepal border --> cleaning in ARCGIS PRO
 #----------------------------------------------------------#
 st_write(
   pairwise_borders,
   file.path(data_storage_path, "Datasets/GADM/pairwise_borders_FINAL.shp"),
-  layer = "borders",
   delete_layer = TRUE
 )
 
