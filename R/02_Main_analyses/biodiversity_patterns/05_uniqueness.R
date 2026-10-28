@@ -12,7 +12,7 @@ library(ggplot2)
 source(here::here("R/00_Config_file.R"))
 
 #---------------------------------------------#
-# load comm data
+# load community data
 #---------------------------------------------#
 
 out_matrix_dir <- file.path(
@@ -43,14 +43,9 @@ stopifnot(nrow(comm_sparse) == nrow(grid_info))
 grid_lcbd <- compute_lcbd_sparse(
   comm = comm_sparse,
   grid = grid_info
-)
+) |>
+  dplyr::mutate(LCBD_scaled = LCBD * 1e6)
 
-
-grid_lcbd <- compute_lcbd_sparse_minric(
-  comm = comm_sparse,
-  grid_info = grid_info,
-  min_richness = 5
-)
 summary(grid_lcbd$LCBD)
 summary(grid_lcbd$LCBD_pct)
 
@@ -58,10 +53,18 @@ summary(grid_lcbd$LCBD_pct)
 #---------------------------------------------#
 # create rasters 
 #---------------------------------------------#
+
+
 r_lcbd <- make_metric_raster(
   template = template,
   cell_ids = grid_lcbd$cell,
   values_vec = grid_lcbd$LCBD
+)
+
+r_lcbd_scaled <- make_metric_raster(
+  template = template,
+  cell_ids = grid_lcbd$cell,
+  values_vec = grid_lcbd$LCBD_scaled
 )
 
 r_lcbd_pct <- make_metric_raster(
@@ -90,19 +93,13 @@ plot(r_lcbd, main = "LCBD / uniqueness")
 plot(r_lcbd_pct, main = "LCBD percentile")
 plot(r_lcbd_hot5, main = "Top 5% LCBD hotspots")
 
-p <- ggplot(
-  grid_lcbd,
-  aes(x = richness, y = LCBD)
-) +
-  geom_point(alpha = 0.2, size = 0.4) +
-  theme_minimal() +
-  labs(
-    x = "Species richness",
-    y = "LCBD",
-    title = "Richness vs LCBD"
-  )
+plot(
+  r_lcbd_scaled,
+  main = "Compositional uniqueness",
+  plg = list(title = "LCBD (× 1,000,000)")
+)
 
-print(p)
+# show distribution of uniquness cells against richntess 
 
 
 #---------------------------------------------#
@@ -121,4 +118,7 @@ terra::writeRaster(
             "Output/uniqueness/r_lcbd_HKH_new.tif"),
   overwrite = TRUE
 )
+
+
+
 
