@@ -239,6 +239,7 @@ if (length(successful) == 0) {
 }
 
 presence_long <- map_dfr(successful, "by_segment")
+
 species_border_summary <- map_dfr(successful, "species_summary")
 
 errors
@@ -259,6 +260,42 @@ segment_summary <- presence_long |>
   )
 
 segment_summary
+
+#----------------------------------------------------------#
+# get a species in borders overview table 
+#----------------------------------------------------------#
+
+species_border_overview <- species_border |>
+  group_by(species) |>
+  summarise(
+    border_overlap = any(presence %in% TRUE),
+    
+    seg_ids = paste(
+      sort(unique(seg_id[presence %in% TRUE])),
+      collapse = "; "
+    ),
+    
+    country_pairs = paste(
+      sort(unique(country_pair[presence %in% TRUE])),
+      collapse = "; "
+    ),
+    
+    .groups = "drop"
+  ) |>
+  left_join(
+    species_border_summary |>
+      select(species, pct_HKH_range_in_borders),
+    by = "species"
+  ) |>
+  select(
+    species,
+    border_overlap,
+    pct_HKH_range_in_borders,
+    seg_ids,
+    country_pairs
+  )
+
+species_border_overview
 
 #----------------------------------------------------------#
 # save
@@ -289,6 +326,11 @@ readr::write_csv(
 
 
 
+
+readr::write_csv(
+  species_border_overview,
+  file.path(out_dir, "species_border_overview.csv")
+)
 
 
 

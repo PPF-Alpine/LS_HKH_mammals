@@ -9,30 +9,35 @@ library(readxl)
 source(here::here("R/00_Config_file.R"))
 
 #---------------------------------------------#
-# get species raster files
+# species list 
 #---------------------------------------------#
 
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/full_species_LS.xlsx")
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")
 )
 
-target_species <- unique(species_list$species)
-target_keys <- str_replace_all(target_species, " ", "_")
-
-in_dir <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
+#---------------------------------------------#
+# read raster files 
+#---------------------------------------------#
 
 files <- list.files(
-  in_dir,
-  pattern = "_elev_masked\\.tif$",
-  full.names = TRUE
+  file.path(data_storage_path, "Datasets/species_list/rasterfiles"),
+  pattern = "\\.tif$",
+  full.names = TRUE,
+  ignore.case = TRUE
 )
 
-file_species_keys <- tools::file_path_sans_ext(basename(files)) |>
-  str_remove("_elev_masked$")
+raster_files <- tibble(
+  file = files,
+  sciname = basename(files) |>
+    tools::file_path_sans_ext() |>
+    str_extract("^[^_]+_[^_]+") |>
+    str_replace_all("_", " ")
+) |>
+  filter(sciname %in% species_list$species) |>
+  distinct(sciname, .keep_all = TRUE)
 
-files_subset <- files[file_species_keys %in% target_keys]
 
-message("Found ", length(files_subset), " rasters for target species.")
 
 #---------------------------------------------#
 # calculate total species richness within HKH
@@ -41,9 +46,10 @@ template <- rast(file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
 
 
 species_richness_hkh <- calculate_species_richness(
-  files_subset = files_subset,
+  files_subset = raster_files$file,
   template = template
 )
+
 
 plot(species_richness_hkh)
 
@@ -56,3 +62,4 @@ writeRaster(species_richness_hkh,file.path(data_storage_path, "Output/biodiv_dim
 global(species_richness_hkh, "max", na.rm = TRUE)
 global(species_richness_hkh, "mean", na.rm = TRUE)
 freq(species_richness_hkh)
+

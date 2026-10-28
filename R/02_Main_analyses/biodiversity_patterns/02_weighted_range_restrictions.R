@@ -16,48 +16,50 @@ library(grid)
 
 source(here::here("R/00_Config_file.R"))
 #---------------------------------------------#
-# get species raster files
+# species list 
 #---------------------------------------------#
 
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_updated.xlsx")
-)|>
-  mutate(total_area_log = log1p(total_area_km2))
-
-target_species <- unique(species_list$species)
-target_keys <- str_replace_all(target_species, " ", "_")
-
-in_dir <- file.path(data_storage_path, "Datasets", "species_list", "rasterfiles")
-
-files <- list.files(
-  in_dir,
-  pattern = "_elev_masked\\.tif$",
-  full.names = TRUE
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")
 )
 
-file_species_keys <- tools::file_path_sans_ext(basename(files)) |>
-  str_remove("_elev_masked$")
+#---------------------------------------------#
+# read raster files 
+#---------------------------------------------#
 
-files_subset <- files[file_species_keys %in% target_keys]
+files <- list.files(
+  file.path(data_storage_path, "Datasets/species_list/rasterfiles"),
+  pattern = "\\.tif$",
+  full.names = TRUE,
+  ignore.case = TRUE
+)
 
-message("Found ", length(files_subset), " rasters for target species.")
+raster_files <- tibble(
+  file = files,
+  sciname = basename(files) |>
+    tools::file_path_sans_ext() |>
+    str_extract("^[^_]+_[^_]+") |>
+    str_replace_all("_", " ")
+) |>
+  filter(sciname %in% species_list$species) |>
+  distinct(sciname, .keep_all = TRUE)
+
+
 
 #---------------------------------------------#
 # weight range restrictions 
 #---------------------------------------------#
 
-# give a weight to elev range, range restriction, hkh percentage 
+# give a weight to elev range, range restriction, within hkh proptorion of species range 
 
-species_weights <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_updated.xlsx")
-) |>
+species_weights <- species_list |>
   mutate(total_area_log = log1p(total_area_km2)) |>
   distinct(species, .keep_all = TRUE) |>
   select(
     species,
     total_area_km2,
     total_area_log,
-    elev_range,
+    elevational_range,
     pct_in_HKH_area
   ) |>
   mutate(
@@ -72,9 +74,9 @@ species_weights <- readxl::read_excel(
       1 / total_area_km2
     ),
     weight_elev_range = ifelse(
-      is.na(elev_range) | elev_range <= 0,
+      is.na(elevational_range) | elevational_range <= 0,
       NA,
-      1 / elev_range
+      1 / elevational_range
     ),
     weight_hkh_endemism = ifelse(
       is.na(pct_in_HKH_area),
@@ -82,6 +84,19 @@ species_weights <- readxl::read_excel(
       pct_in_HKH_area / 100
     )
   )
+
+
+species_weights <- species_weights |>
+  mutate(
+    across(
+      starts_with("weight_"),
+      ~ {
+        if (all(is.na(.x))) {
+          .x
+        } else {
+          .x / max(.x, na.rm = TRUE)
+        }}))
+
 
 species_weights |>
   count(species) |>
@@ -98,14 +113,14 @@ template <- rast(
 # calculate species weighted richness 
 #---------------------------------------------#
 log_geo_weighted <- calculate_weighted_index(
-  files_subset,
+  raster_files,
   template,
   species_weights,
   weight_log_geo_range
 )
 
 geo_weighted <- calculate_weighted_index(
-  files_subset,
+  raster_files,
   template,
   species_weights,
   weight_geo_range
@@ -113,25 +128,21 @@ geo_weighted <- calculate_weighted_index(
 
 
 elev_weighted <- calculate_weighted_index(
-  files_subset,
+  raster_files,
   template,
   species_weights,
   weight_elev_range
 )
 
-plot(elev_weighted)
-
 
 hkh_weighted <- calculate_weighted_index(
-  files_subset,
+  raster_files,
   template,
   species_weights,
   weight_hkh_endemism
 )
 
 
-plot(log_geo_weighted)
-plot(geo_weighted)
 #---------------------------------------------#
 # save rasters 
 #---------------------------------------------#

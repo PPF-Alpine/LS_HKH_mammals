@@ -1,10 +1,4 @@
 
-
-library(Matrix)
-
-source(here::here("R/00_Config_file.R"))
-
-
 #---------------------------------------------#
 # build HKH community matrix from aligned rasters
 #---------------------------------------------#
@@ -24,41 +18,64 @@ template <- rast(
   file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
 )
 
-valid_cells <- !is.na(values(template))
-
-grid_info <- as.data.frame(template, cells = TRUE, xy = TRUE, na.rm = FALSE) |>
-  select(cell, x, y) |>
-  filter(cell %in% which(valid_cells))
-
-#---------------------------------------------#
-# get aligned species files
-#---------------------------------------------#
-
-aligned_dir <- file.path(
-  data_storage_path,
-  "Datasets/species_list/rasterfiles_HKH_aligned"
+# exclude NA cells 
+valid_cells <- !is.na(terra::values(template, mat = FALSE))
+cell_ids <- which(valid_cells)
+# get coordinates (center) for each cell
+grid_info <- tibble::tibble(
+  cell = cell_ids,
+  x = terra::xyFromCell(template, cell_ids)[, 1],
+  y = terra::xyFromCell(template, cell_ids)[, 2]
 )
 
-files_hkh <- list.files(
-  aligned_dir,
+#---------------------------------------------#
+# species list 
+#---------------------------------------------#
+
+species_list <- readxl::read_excel(
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")
+)
+
+#---------------------------------------------#
+# read alligned raster files 
+#---------------------------------------------#
+
+# list raster files which have previously been aligned to HKH
+files <- list.files(
+  file.path(data_storage_path, "Datasets/species_list/rasterfiles_HKH_aligned"),
   pattern = "\\.tif$",
-  full.names = TRUE
+  full.names = TRUE,
+  ignore.case = TRUE
 )
 
-files_hkh <- sort(files_hkh)
+raster_files <- tibble(
+  file = files,
+  sciname = basename(files) |>
+    tools::file_path_sans_ext() |>
+    str_extract("^[^_]+_[^_]+") |>
+    str_replace_all("_", " ")
+) |>
+  filter(sciname %in% species_list$species) |>
+  distinct(sciname, .keep_all = TRUE)
 
-message("Found ", length(files_hkh), " aligned species rasters.")
 
-species_names <- basename(files_hkh) |>
+species_names <- basename(raster_files) |>
   tools::file_path_sans_ext() |>
-  str_remove("_elev_masked$")
+  stringr::str_remove("_elev_masked$")
+
+stopifnot(length(species_names) == ncol(comm_sparse))
+
+colnames(comm_sparse) <- species_names
 
 #---------------------------------------------#
-# create sparse matrix 
+# Create sparse matrix
 #---------------------------------------------#
 
-n_cells <- sum(valid_cells)
-n_species <- length(files_hkh)
+species_names <- raster_files$sciname
+files_hkh <- raster_files$file
+
+n_cells <- length(cell_ids)
+n_species <- nrow(raster_files)
 
 comm_sparse <- Matrix::Matrix(
   0,
@@ -70,29 +87,32 @@ comm_sparse <- Matrix::Matrix(
 colnames(comm_sparse) <- species_names
 
 #---------------------------------------------#
-# fill matrix
+# Fill matrix
 #---------------------------------------------#
 
 t_comm <- system.time({
   
-  for(i in seq_along(files_hkh)) {
+  for (i in seq_along(files_hkh)) {
     
-    message("Matrix ", i, "/", length(files_hkh), ": ", species_names[i])
+    message(
+      "Matrix ", i, "/", n_species,
+      ": ", species_names[i]
+    )
     
     r <- terra::rast(files_hkh[i])
     
-    # safety check
-    if (!terra::compareGeom(r, template, stopOnError = FALSE)) {
-      stop("Raster geometry does not match template: ", files_hkh[i])
+    if (terra::nlyr(r) != 1) {
+      stop("Expected one layer: ", files_hkh[i])
     }
     
-    presence <- terra::values(r) > 0
+    if (!terra::compareGeom(r, template, stopOnError = FALSE)) {
+      stop("Raster grid does not match template: ", files_hkh[i])
+    }
+    
+    presence <- terra::values(r, mat = FALSE) > 0
     presence[is.na(presence)] <- FALSE
     
-    comm_sparse[, i] <- presence[valid_cells]
-    
-    rm(r, presence)
-    gc()
+    comm_sparse[, i] <- as.numeric(presence[cell_ids])
   }
 })
 
@@ -101,7 +121,7 @@ t_comm
 #---------------------------------------------#
 # remove empty cells
 #---------------------------------------------#
-
+## ⁉️⁉️⁉️remove enpty cells or no
 richness <- Matrix::rowSums(comm_sparse)
 keep <- richness > 0
 
@@ -138,11 +158,4 @@ saveRDS(
   grid_info_final,
   file.path(out_matrix_dir, "grid_info_HKH_new.rds")
 
-)
-
-
-terra::writeRaster(
-  template,
-  file.path(data_storage_path,"Datasets/DEM_HKH/template_HKH.tif"),
-  overwrite = TRUE
 )
