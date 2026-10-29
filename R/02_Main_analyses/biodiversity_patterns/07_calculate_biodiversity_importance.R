@@ -20,6 +20,7 @@ source(here::here("R/00_Config_file.R"))
 # species_richness_total<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
 elev_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
 smallest_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
+smallest_range_log <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"))
 HKH_only <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
 uniqueness <- rast(paste0(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
 thr_ric <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/global_threathened_species_richness.tif"))
@@ -33,6 +34,7 @@ template <- elev_range
 
 # align rasters
 smallest_range <- resample(smallest_range, template)
+smallest_range_log <- resample(smallest_range_log, template)
 HKH_only <- resample(HKH_only, template)
 uniqueness <- resample(uniqueness, template)
 thr_ric <- resample(thr_ric, template)
@@ -50,9 +52,12 @@ scale_01 <- function(r) {
 
 elev_01 <- scale_01(elev_range)
 geo_01  <- scale_01(smallest_range)
+geo_log_01  <- scale_01(smallest_range_log)
 hkh_01  <- scale_01(HKH_only)
 uniq_01 <- scale_01(uniqueness)
 thr_01 <- scale_01(thr_ric)
+
+plot(geo_log_01)
 
 # HKH mask
 mask_hkh <- !is.na(HKH_only)
@@ -60,9 +65,12 @@ mask_hkh <- !is.na(HKH_only)
 # replace NA with 0 only inside HKH
 elev_01 <- ifel(mask_hkh & is.na(elev_01), 0, elev_01)
 geo_01  <- ifel(mask_hkh & is.na(geo_01), 0, geo_01)
+geo_log_01  <- ifel(mask_hkh & is.na(geo_01), 0, geo_01)
 hkh_01  <- ifel(mask_hkh & is.na(hkh_01), 0, hkh_01)
 uniq_01 <- ifel(mask_hkh & is.na(uniq_01), 0, uniq_01)
 thr_01 <- ifel(mask_hkh & is.na(thr_01), 0, thr_01)
+
+plot(geo_01)
 
 #---------------------------------------------#
 # combine to one composite biodiversity importance map
@@ -165,5 +173,46 @@ writeRaster(
 writeRaster(
   biodiv_class,
   file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"),
+  overwrite = TRUE
+)
+
+#---------------------------------------------#
+# # save the scaled rasters 
+#---------------------------------------------#
+writeRaster(
+  geo_log_01,
+  file.path(data_storage_path, "Output/biodiv_dimensions/scaled_geo_log_01.tif"),
+  overwrite = TRUE
+)
+
+writeRaster(
+  geo_01,
+  file.path(data_storage_path, "Output/biodiv_dimensions/scaled_geo_01.tif"),
+  overwrite = TRUE
+)
+
+
+writeRaster(
+  elev_01,
+  file.path(data_storage_path, "Output/biodiv_dimensions/scaled_elev_01.tif"),
+  overwrite = TRUE
+)
+
+
+writeRaster(
+  hkh_01,
+  file.path(data_storage_path, "Output/biodiv_dimensions/scaled_hkh_01.tif"),
+  overwrite = TRUE
+)
+
+writeRaster(
+  uniq_01,
+  file.path(data_storage_path, "Output/biodiv_dimensions/scaled_uniq_01.tif"),
+  overwrite = TRUE
+)
+
+writeRaster(
+  thr_01,
+  file.path(data_storage_path, "Output/biodiv_dimensions/scaled_thr_01.tif"),
   overwrite = TRUE
 )

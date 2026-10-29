@@ -12,46 +12,28 @@ library(patchwork)
 library(scales)
 
 # load RL and HKH list
-
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_updated.xlsx")
-) |>
-  mutate(
-    countries_iso = if_else(
-      str_squish(countries_iso) ==
-        "Nepal, India, Pakistan, Myanmar, Viet Nam, Thailand, Indonesia, Philippines (the), Singapore",
-      "South Asian CAMP, no ref to country",
-      countries_iso
-    )
-  ) |>
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")
+)|>
   select(
     species,
-    status_code_national, countries_iso,
+    status_code_national, country_nat_ass,
     status_summary_national, year_assessed_national,
     year_assessed_global, status_code_global, status_summary_global
   ) |>
   mutate(across(everything(), ~ na_if(.x, "NA")))
 
-
-
-species_list <- read_excel(
-  file.path(
-    data_storage_path,
-    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
-  )
-)
-
-
 #----------------------------------------------------------#
 # how many are listed globally and nationally--
 #----------------------------------------------------------#
+
 # global 
 species_list|>
   distinct(species)|>
   nrow()
 
 species_list|>
-  filter(is.na(status_summary_global))|>
+  filter(is.na(status_code_global))|>
   distinct(species)|>
   nrow()
 
