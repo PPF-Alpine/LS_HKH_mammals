@@ -80,10 +80,52 @@ biodiv_importance <- (
 # assess spatial autocorrelation betweenn the metrics
 #------------------------------------------------------#
 
+# 🔁🔁🔁 follow up on this 
+# !! 
 
+# Stack the four components of the composite
+metrics <- c(thr_01, geo_01, hkh_01, uniq_01)
 
+names(metrics) <- c(
+  "threatened_richness",
+  "geo_restriction",
+  "HKH_restriction",
+  "uniqueness"
+)
 
+# Sample cells to keep the analysis manageable
+set.seed(123)
 
+metric_sample <- terra::spatSample(
+  metrics,
+  size = 5000,
+  method = "random",
+  na.rm = TRUE,
+  xy = TRUE,
+  as.df = TRUE
+)
+
+metric_names <- names(metrics)
+
+# Ensure all metrics have valid values
+metric_sample <- metric_sample[
+  complete.cases(metric_sample[, metric_names]),
+]
+
+# Spearman correlations between metrics
+cor_metrics <- cor(
+  metric_sample[, metric_names],
+  method = "spearman"
+)
+
+round(cor_metrics, 2)
+
+# Visual inspection
+pairs(
+  metric_sample[, metric_names],
+  pch = ".",
+  upper.panel = NULL
+)
 
 #-----------------------------------------------------------#
 # create tertiles high, medium, low biodiversity importance 
