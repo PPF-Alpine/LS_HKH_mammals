@@ -12,17 +12,17 @@ library(terra)
 #         load chelsa data and mountain range
 #----------------------------------------------------------#
 
-annual_temp <- rast(paste0(data_storage_path,"Datasets/Mountains/Chelsa/averaged_climate_time_series/CHELSA_bio1_1981-2010_V.2.1.tif"))
-annual_prec <- rast(paste0(data_storage_path,"Datasets/Mountains/Chelsa/averaged_climate_time_series/CHELSA_bio12_1981-2010_V.2.1.tif"))
+annual_temp <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio1_1981-2010_V.2.1.tif"))
+annual_prec <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio12_1981-2010_V.2.1.tif"))
 
 
 # this is averaged data for ssp85 2040-2070
-annual_temp_ssp85 <- rast(paste0(data_storage_path,"Datasets/Mountains/Chelsa/averaged_climate_time_series/CHELSA_bio1_2041-2070_mpi-esm1-2-hr_ssp585_V.2.1.tif"))
-annual_prec_ssp85 <- rast(paste0(data_storage_path,"Datasets/Mountains/Chelsa/averaged_climate_time_series/CHELSA_bio12_2041-2070_mpi-esm1-2-hr_ssp585_V.2.1.tif"))
+annual_temp_ssp85 <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio1_2041-2070_mpi-esm1-2-hr_ssp585_V.2.1.tif"))
+annual_prec_ssp85 <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio12_2041-2070_mpi-esm1-2-hr_ssp585_V.2.1.tif"))
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read("~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
+hkh_boundary <- sf::st_read(paste0(data_storage_path,"Datasets/HKH_boundary/HKH_boundary.shp"))
 
 
 # select a mountain range

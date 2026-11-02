@@ -12,12 +12,12 @@ rl_comp<-read.csv(paste0(data_storage_path,"Datasets/species_list/rl_assessments
 #-----------------------------#
 
 plot_df <- rl_comp |>
-  filter(countries_iso != "NA") |>
-  group_by(countries_iso, rl_change) |>
+  filter(country_nat_ass != "NA") |>
+  group_by(country_nat_ass, rl_change) |>
   summarise(n = n(), .groups = "drop")
 
 plot_df <- plot_df |>
-  group_by(countries_iso) |>
+  group_by(country_nat_ass) |>
   mutate(prop = n / sum(n)) |>
   ungroup()
 
@@ -38,7 +38,7 @@ plot_df$rl_change <- factor(
 # all categories, proportions
 #-----------------------------#
 
-p_rl_change_all_prop <- ggplot(plot_df, aes(x = countries_iso, y = prop, fill = rl_change)) +
+p_rl_change_all_prop <- ggplot(plot_df, aes(x = country_nat_ass, y = prop, fill = rl_change)) +
   geom_col(color = "black", width = 0.8) +
   scale_y_continuous(labels = scales::percent) +
   labs(
@@ -58,7 +58,7 @@ p_rl_change_all_prop
 # all categories, counts
 #-----------------------------#
 
-p_rl_change_all_n <- ggplot(plot_df, aes(x = countries_iso, y = n, fill = rl_change)) +
+p_rl_change_all_n <- ggplot(plot_df, aes(x = country_nat_ass, y = n, fill = rl_change)) +
   geom_col(color = "black", width = 0.6, linewidth = 0.1) +
   scale_x_discrete(
     labels = \(x) gsub(
@@ -95,9 +95,9 @@ p_rl_change_all_n
 
 plot_simple <- rl_comp |>
   filter(rl_change %in% c("Upgraded nationally", "Downgraded nationally","Same category")) |>
-  group_by(countries_iso, rl_change) |>
+  group_by(country_nat_ass, rl_change) |>
   summarise(n = n(), .groups = "drop") |>
-  group_by(countries_iso) |>
+  group_by(country_nat_ass) |>
   mutate(prop = n / sum(n)) |>
   ungroup()
 
@@ -105,7 +105,7 @@ plot_simple <- rl_comp |>
 #simple categories, proportions
 #-----------------------------#
 
-p_rl_change_simple_prop <- ggplot(plot_simple, aes(x = countries_iso, y = prop, fill = rl_change)) +
+p_rl_change_simple_prop <- ggplot(plot_simple, aes(x = country_nat_ass, y = prop, fill = rl_change)) +
   geom_col(
     width = 0.6,
     color = "grey30",
@@ -139,7 +139,7 @@ p_rl_change_simple_prop
 # simple categories, counts
 #-----------------------------#
 
-p_rl_change_simple_n <- ggplot(plot_simple, aes(x = countries_iso, y = n, fill = rl_change)) +
+p_rl_change_simple_n <- ggplot(plot_simple, aes(x = country_nat_ass, y = n, fill = rl_change)) +
   geom_col(
     width = 0.6,
     color = "grey30",
