@@ -17,36 +17,75 @@ library(elevatr)
 # Load human footprint index (HFI) and land use change info --
 #----------------------------------------------------------#
 hfi <- rast(paste0(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-01-01.tif"))
-plot(hfi)
+
 ## https://wcshumanfootprint.org/data-access 
 
-luc <- rast(paste0(data_storage_path, "Datasets/human_footprint/LUH_2/states.nc"))
 
 # source HKH boundary
 hkh_boundary <- sf::st_read("~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
-
-
-
-# extract only luc for 2015
-years <- time(luc)
-luc_2015 <- luc[[which(years == 2015)]]
-plot(luc_2015)
-
 
 #----------------------------------------------------------#
 # crop and mask HFI and LUC to hkh  -
 #----------------------------------------------------------#
 
-luc_cropped <- crop(luc_2015, hkh_boundary)
+#  raster CRS
+hkh <- project(vect(hkh_boundary), crs(hfi))
 
-luc_hkh <- mask(luc_cropped, hkh_boundary, touches=TRUE)
-plot(luc_hkh)
+hfi_cropped <- crop(hfi, hkh)
 
+# 1 inside HKH, NA outside
+inside_hkh <- rasterize(
+  hkh,
+  hfi_cropped,
+  field = 1,
+  background = NA,
+  touches = TRUE
+)
 
-hfi_cropped <- crop(hfi, hkh_boundary)
+hfi_hkh <- mask(hfi_cropped, inside_hkh)
 
-hfi_hkh <- mask(hfi_cropped, hkh_boundary, touches=TRUE)
+#  missing cells inside HKH fill with 0
+hfi_hkh <- ifel(
+  !is.na(inside_hkh) & is.na(hfi_hkh),
+  0,
+  hfi_hkh
+)
+
 plot(hfi_hkh)
+
+ 
+# resample to 1km resolution 
+template <- rast(
+  file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif")
+)
+
+hfi_hkh_rs <- resample(hfi_hkh, template, method = "bilinear")
+plot(hfi_hkh_rs)
+
+# divide by 100 (wcs multiplies by 100)
+
+hfi_hkh_rs <- hfi_hkh_rs / 100
+hfi_hkh <- hfi_hkh / 100
+
+# explanation values cells !!
+#-----------------------------------------------------------#
+# create tertiles high, medium, low biodiversity hfi 
+#------------------------------------------------------------#
+
+# skewed (depending on the distribution)? transformation to even the data distribution before splitting into tertiles ?
+# not needed
+# reasoning 
+
+# check tertiles 
+quantile(
+  terra::values(hfi_hkh_rs),
+  probs = c(0, 1/3, 2/3, 1),
+  na.rm = TRUE
+)
+
+hfi_hkh_rs_class  <- classify_raster_3(hfi_hkh_rs)
+
+plot(hfi_hkh_rs_class)
 
 
 #----------------------------------------------------------#
@@ -58,3 +97,16 @@ writeRaster(
   "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh.tif",
   overwrite = TRUE
 )
+
+writeRaster(
+  hfi_hkh_rs,
+  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh_resample.tif",
+  overwrite = TRUE
+)
+
+writeRaster(
+  hfi_hkh_rs_class,
+  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh_tertiles.tif",
+  overwrite = TRUE
+)
+
