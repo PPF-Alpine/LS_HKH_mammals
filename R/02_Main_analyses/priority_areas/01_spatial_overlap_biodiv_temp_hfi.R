@@ -1,94 +1,130 @@
 library(terra)
-library(sf)
 library(dplyr)
-library(units)
 library(ggplot2)
-library(patchwork)
 
 source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
-# load rasters 
+# tertile rasters
 #----------------------------------------------------------#
+# Inputs are already classified:
+# 1 = Low, 2 = Medium, 3 = High
 
-biodiv_imp_tertiles <- rast(
-  file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_tertiles.tif")
+biodiv_tertiles <- rast(
+  file.path(
+    data_storage_path,
+    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"
+  )
 )
 
-temp_velocity_tertiles <- rast(
-  file.path(data_storage_path, "Datasets/temp_velocity/velocity_temp_tertiles.tif")
+hfi_tertiles <- rast(
+  file.path(
+    data_storage_path,
+    "Datasets/hfi/hfi_hkh_tertiles.tif"
+  )
 )
 
-hfi_tertiles<- rast(
-  file.path(data_storage_path, "Datasets/hfi/hfi_hkh_tertiles.tif")
+climate_tertiles <- rast(
+  file.path(
+    data_storage_path,
+    "Datasets/temp_velocity/velocity_temp_tertiles.tif"
+  )
 )
 
 #----------------------------------------------------------#
-# resample 
+# combine rasters
 #----------------------------------------------------------#
-template <- clim_velocity_temp
 
-biodiv_rs <- crop(biodiv_imp, template)
-biodiv_rs <- resample(biodiv_rs, template, method = "bilinear")
-
-hfi_rs <- crop(hfi, template)
-hfi_rs <- resample(hfi_rs, template, method = "bilinear")
-
-template[!is.na(template)] <- 1
-
-hfi_rs[is.na(hfi_rs)] <- 0
-hfi_rs <- mask(hfi_rs, template)
+# Stop if rasters differ in CRS, extent, resolution, or grid
+compareGeom(
+  biodiv_tertiles,
+  hfi_tertiles,
+  climate_tertiles,
+  stopOnError = TRUE
+)
 
 layers <- c(
-  biodiv_rs,
-  hfi_rs,
-  clim_velocity_temp
+  biodiv_tertiles,
+  hfi_tertiles,
+  climate_tertiles
 )
 
 names(layers) <- c(
   "biodiversity",
   "hfi",
-  "clim_velocity"
+  "climate_velocity"
 )
 
-
 #----------------------------------------------------------#
-# classify into low medium and high 
+# extract cells with data for all three variables
 #----------------------------------------------------------#
 
 class_df <- as.data.frame(
-  c(biodiv_class, climate_class, hfi_class),
+  layers,
   na.rm = TRUE
 )
 
-names(class_df) <- c(
-  "biodiv_class",
-  "climate_class",
-  "hfi_class"
+# Check that all values represent valid tertile classes
+stopifnot(
+  nrow(class_df) > 0,
+  all(as.matrix(class_df) %in% 1:3)
 )
+
+# All percentages below refer to this shared set of cells
+
+#----------------------------------------------------------#
+# combine and summarise all tertile combinations
+#----------------------------------------------------------#
 
 combo_summary <- class_df |>
   mutate(
-    biodiv_class = factor(biodiv_class, levels = c(1, 2, 3), labels = c("Low", "Medium", "High")),
-    climate_class = factor(climate_class, levels = c(1, 2, 3), labels = c("Low", "Medium", "High")),
-    hfi_class = factor(hfi_class, levels = c(1, 2, 3), labels = c("Low", "Medium", "High")),
-    combo = paste0("Biodiv: ", biodiv_class,
-                   " | Climate: ", climate_class,
-                   " | HFI: ", hfi_class)
+    across(
+      everything(),
+      ~ factor(
+        .x,
+        levels = c(1, 2, 3),
+        labels = c("Low", "Medium", "High")
+      )
+    )
   ) |>
-  count(combo, name = "n_cells") |>
+  count(
+    biodiversity,
+    hfi,
+    climate_velocity,
+    name = "n_cells",
+    .drop = FALSE
+  ) |>
   mutate(
-    prop = 100 * n_cells / sum(n_cells),
-    combo = forcats::fct_reorder(combo, prop)
+    pct_cells = 100 * n_cells / sum(n_cells),
+    combination = paste0(
+      "Biodiversity: ", biodiversity,
+      " | HFI: ", hfi,
+      " | Temperature velocity: ", climate_velocity
+    ),
+    combination = forcats::fct_reorder(
+      combination,
+      pct_cells
+    )
   )
 
-p_combo <- ggplot(combo_summary, aes(x = combo, y = prop)) +
-  geom_col(color = "black", linewidth = 0.1) +
+#----------------------------------------------------------#
+#  overlap of tertile classes
+#----------------------------------------------------------#
+
+p_combo <- ggplot(
+  combo_summary,
+  aes(x = combination, y = pct_cells)
+) +
+  geom_col(
+    fill = "grey50",
+    colour = "black",
+    linewidth = 0.1
+  ) +
   coord_flip() +
   labs(
     x = NULL,
-    y = "% of cells",
-    title = "Overlap of biodiversity importance, climate velocity, and human footprint classes"
+    y = "% of analysed cells",
+    title = "Overlap of biodiversity importance and global change drivers"
   ) +
   theme_bw() +
   theme(
@@ -97,48 +133,80 @@ p_combo <- ggplot(combo_summary, aes(x = combo, y = prop)) +
     plot.title = element_text(size = 14, face = "bold")
   )
 
-p_combo
+print(p_combo)
 
-## how much high biodiverstiy cells fall in high hfi tertile and high velocity tertile: 
-# high biodiversity importance cells only
-high_biodiv <- class_df |>
-  dplyr::filter(biodiv_class == 3)
+#----------------------------------------------------------#
+# overlap of high hfi/temp veloc within high biodiversity importance cells
+#----------------------------------------------------------#
+# cells in the highest biodiversity tertile
 
-# total number of high biodiversity cells
-n_high_biodiv <- nrow(high_biodiv)
-
-# % also in high HFI tertile
-pct_high_hfi <- high_biodiv |>
-  summarise(
-    pct = mean(hfi_class == 3) * 100
-  )
-
-# % also in high climate velocity tertile
-pct_high_climate <- high_biodiv |>
-  summarise(
-    pct = mean(climate_class == 3) * 100
-  )
-
-pct_high_hfi
-pct_high_climate
-
-high_biodiv |>
+high_biodiv_summary <- class_df |>
+  filter(biodiversity == 3) |>
   summarise(
     n_high_biodiv = n(),
     
-    n_high_hfi = sum(hfi_class == 3),
-    pct_high_hfi = mean(hfi_class == 3) * 100,
+    n_high_hfi = sum(hfi == 3),
+    pct_high_hfi = 100 * mean(hfi == 3),
     
-    n_high_climate = sum(climate_class == 3),
-    pct_high_climate = mean(climate_class == 3) * 100,
+    n_high_climate = sum(climate_velocity == 3),
+    pct_high_climate = 100 * mean(climate_velocity == 3),
     
-    n_high_both = sum(hfi_class == 3 & climate_class == 3),
-    pct_high_both = mean(hfi_class == 3 & climate_class == 3) * 100
+    n_high_both = sum(
+      hfi == 3 & climate_velocity == 3
+    ),
+    pct_high_both = 100 * mean(
+      hfi == 3 & climate_velocity == 3
+    )
   )
 
-class_df |>
+print(high_biodiv_summary)
+
+#----------------------------------------------------------#
+# Overlap of high HFI and high temperature velocity
+#----------------------------------------------------------#
+# Denominator: all cells with data for all three variables
+
+all_cells_summary <- class_df |>
   summarise(
     n_total = n(),
-    n_high_both = sum(climate_class == 3 & hfi_class == 3),
-    pct_high_both = mean(climate_class == 3 & hfi_class == 3) * 100
+    n_high_both = sum(
+      hfi == 3 & climate_velocity == 3
+    ),
+    pct_high_both = 100 * mean(
+      hfi == 3 & climate_velocity == 3
+    )
   )
+
+print(all_cells_summary)
+
+#----------------------------------------------------------#
+#  cells in the highest tertile of all three variables --> SUPPL ?? 
+#----------------------------------------------------------#
+
+#  cells with data for all three variables
+valid_cells <- !is.na(biodiv_tertiles) &
+  !is.na(hfi_tertiles) &
+  !is.na(climate_tertiles)
+
+# 1 = all three variables are high
+# 0 = other analysed cells
+# NA = missing data for at least one variable
+all_three_high <- ifel(
+  valid_cells,
+  (biodiv_tertiles == 3) &
+    (hfi_tertiles == 3) &
+    (climate_tertiles == 3),
+  NA
+)
+
+names(all_three_high) <- "all_three_high"
+
+plot(
+  all_three_high,
+  col = c("grey90", "#D95F02"),
+  breaks = c(-0.5, 0.5, 1.5),
+  type = "classes",
+  levels = c("Other analysed cells", "All three high"),
+  main = "High biodiversity importance, HFI and temperature velocity",
+  axes = TRUE
+)

@@ -59,8 +59,11 @@ template <- rast(
   file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif")
 )
 
-hfi_hkh_rs <- resample(hfi_hkh, template, method = "bilinear")
-plot(hfi_hkh_rs)
+# resample to biodiv importanct
+hfi_hkh_crop <- crop(hfi_hkh, template)
+hfi_hkh_rs <- resample(hfi_hkh_crop, template, method = "bilinear")
+
+
 
 # divide by 100 (wcs multiplies by 100)
 

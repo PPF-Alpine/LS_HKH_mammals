@@ -153,24 +153,16 @@ clim_velocity_temp <- abs(temp_trend) / temp_gradient_km
 clim_velocity_temp[is.infinite(clim_velocity_temp)] <- NA
 
 
-#----------------------------------------------------------#
-# cap extreme outliers for visualisation
-#----------------------------------------------------------#
-
-#cap values at the 99th percentile.
-#prevents a few extreme cells from dominating.
-
-q99 <- global(
-  clim_velocity_temp,
-  quantile,
-  probs = 0.99,
-  na.rm = TRUE
-)[1, 1]
-
-clim_velocity_temp_capped <- clamp(
-  clim_velocity_temp,
-  upper = q99
+# resample to biodiv importance 
+template <- rast(
+  file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif")
 )
+
+# resample to biodiv importanct
+clim_velocity_temp_crop <- crop(clim_velocity_temp, template)
+clim_velocity_temp_res <- resample(clim_velocity_temp_crop, template, method = "bilinear")
+
+
 
 #----------------------------------------------------------#
 # create tertiles for temperature 
@@ -183,9 +175,28 @@ quantile(
   na.rm = TRUE
 )
 
-velocity_temp_class  <- classify_raster_3(clim_velocity_temp)
+velocity_temp_class  <- classify_raster_3(clim_velocity_temp_res)
 
 plot(velocity_temp_class)
+
+#----------------------------------------------------------#
+# cap extreme outliers for visualisation
+#----------------------------------------------------------#
+
+#cap values at the 99th percentile.
+#prevents a few extreme cells from dominating.
+
+q99 <- global(
+  clim_velocity_temp_res,
+  quantile,
+  probs = 0.99,
+  na.rm = TRUE
+)[1, 1]
+
+clim_velocity_temp_capped <- clamp(
+  clim_velocity_temp_res,
+  upper = q99
+)
 
 #----------------------------------------------------------#
 # Plot results
@@ -213,6 +224,7 @@ suppl_plot <- plot(
   main = "Temperature velocity (km/year)"
 )
 
+
 #----------------------------------------------------------#
 # save results as tif 
 #----------------------------------------------------------#
@@ -220,6 +232,12 @@ suppl_plot <- plot(
 writeRaster(
   clim_velocity_temp_capped,
   "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_capped.tif",
+  overwrite = TRUE
+)
+
+writeRaster(
+  clim_velocity_temp_res,
+  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_res.tif",
   overwrite = TRUE
 )
 
