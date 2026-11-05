@@ -22,7 +22,7 @@ plot_biodiv_patterns <- function(r, title, palette, scaled = TRUE) {
   ggplot() +
     geom_spatraster(data = r) +
     fill_scale +
-    theme_minimal(base_size = 10) +
+    theme_minimal(base_size = 12) +
     labs(title = title, fill = NULL) +
     theme(
       axis.title = element_blank(),

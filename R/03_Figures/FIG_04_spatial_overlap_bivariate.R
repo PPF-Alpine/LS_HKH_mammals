@@ -30,6 +30,13 @@ climate_tertiles <- rast(
   )
 )
 
+# Read HKH boundary
+hkh_shape <- st_read(
+  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp"
+)
+
+
+
 # Check alignment before combining
 compareGeom(
   biodiv_tertiles,
@@ -85,7 +92,7 @@ map_df <- as.data.frame(
 
 map_colours <- c(
   bivar_cols,
-  "bio_low" = "grey57",
+  "bio_low" = "white",
   "bio_medium" = "grey10"
 )
 
@@ -101,6 +108,12 @@ p_map <- ggplot(map_df) +
       fill = map_class,
       alpha = opacity
     )
+  ) +
+  geom_sf(
+    data = hkh_shape,
+    fill = NA,
+    colour = "black",
+    linewidth = 0.25
   ) +
   scale_alpha_identity() +
   scale_fill_manual(

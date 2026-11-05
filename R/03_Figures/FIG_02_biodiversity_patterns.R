@@ -25,18 +25,36 @@ uniqueness             <- rast(file.path(data_storage_path, "Output/biodiv_dimen
 # plot full biodiversity patterns
 #---------------------------------------------#
 
-# self defined 
-
 palettes <- list(
-  richness = c("#F0F4FA", "#A4BEDA", "#507EAC", "#345D89", "#173B65"),
-  geo      = c("#EDF6F3", "#A0CEC0", "#439A89", "#2C796C", "#15594F"),
-  elev     = c("#FFF5E6", "#EBC58C", "#C58A40", "#A36D2D", "#805019"),
-  hkh      = c("#F4F0F7", "#C4B0D5", "#9170AD", "#71408E", "#50306E"),
-  uniq     = c("#FCF0F2", "#E4ACBA", "#BE647F", "#9C4964", "#792D49")
+  
+  richness = c(
+    "#440154", "#414487", "#2A788E",
+    "#22A884", "#7AD151", "#FDE725"
+  ),
+  
+  geo = c(
+    "#102A52", "#205D68", "#477F70",
+    "#A4A052", "#D6AB68", "#F1CEB8", "#F3D6EB"
+  ),
+  
+  elev = c(
+    "#173B5E",
+    "#245F78",
+    "#34888C",
+    "#69ADA0",
+    "#A8CDB4",
+    "#DFEBD0"
+  ),
+  
+  hkh = c(
+    "#FFF5B0", "#E8CF45", "#D99A22",
+    "#B96017", "#843313", "#421B19"
+  ),
+  uniq = c(
+    "#24205C", "#284B83", "#477F9B",
+    "#8FAFAF", "#D1D1BE", "#FFF0E5"
+  )
 )
-
-
-
 p_total_full <- plot_biodiv_patterns(
   species_richness_total, "Total species richness",palettes$richness, scaled = FALSE
 )
@@ -47,15 +65,15 @@ p_small_log_full <- plot_biodiv_patterns(
 
 
 p_elev_full <- plot_biodiv_patterns(
-  elev_range, "Elevational range restriction ", palettes$elev
+  elev_range, "Elevational range restriction ", palettes$geo
 )
 
 p_hkh_full <- plot_biodiv_patterns(
-  HKH_only, "HKH restriction", "Purples"
+  HKH_only, "HKH restriction", palettes$geo
 )
 
 p_uniq_full <- plot_biodiv_patterns(
-  uniqueness, "Community uniqueness", palettes$uniq
+  uniqueness, "Community uniqueness", palettes$hkh
 )
 
 final_plot_full <- (
@@ -139,13 +157,21 @@ final_plot_combined
 # save
 #---------------------------------------------#
 
-out_fig_dir <- file.path(data_storage_path, "MS_FIG_TABL/Figures")
+out_fig_dir <- file.path(data_storage_path, "MS_FIG_TABL/Figures/pre_inkscape")
 
 ggsave(
   filename = file.path(out_fig_dir, "FIG_02_biodiv_patterns.png"),
   plot = final_plot_combined,
   width = 12,
   height = 12,
-  dpi = 300
+  dpi = 400
+)
+
+ggsave(
+  filename = file.path(out_fig_dir, "FIG_02_biodiv_patterns.svg"),
+  plot = final_plot_combined,
+  width = 12,
+  height = 12,
+  dpi = 400
 )
 
