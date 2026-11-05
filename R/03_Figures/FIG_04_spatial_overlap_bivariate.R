@@ -4,6 +4,7 @@ library(dplyr)
 library(ggplot2)
 library(patchwork)
 
+source(here::here("R/00_Config_file.R"))
 #----------------------------------------------------------#
 # Load tertile rasters
 #----------------------------------------------------------#
@@ -55,7 +56,17 @@ names(layers) <- c(
 #----------------------------------------------------------#
 # Prepare map data
 #----------------------------------------------------------#
-
+bivar_cols <- c(
+  "11" = "#FAF2DE",
+  "12" = "#b8d6be",
+  "13" = "#73ae80",
+  "21" = "#dfb0d6",
+  "22" = "#a5add3",
+  "23" = "#5698b9",
+  "31" = "#be64ac",
+  "32" = "#8c62aa",
+  "33" = "#3b4994"
+)
 grey_alpha <- 0.2
 
 map_df <- as.data.frame(
@@ -74,8 +85,8 @@ map_df <- as.data.frame(
 
 map_colours <- c(
   bivar_cols,
-  "bio_low" = "grey87",
-  "bio_medium" = "grey30"
+  "bio_low" = "grey57",
+  "bio_medium" = "grey10"
 )
 
 #----------------------------------------------------------#
@@ -123,9 +134,63 @@ p_map <- ggplot(map_df) +
     legend.title = element_blank(),
     legend.text = element_text(size = 10)
   )
+#----------------------------------------------------------#
+# Bivariate colour legend
+#----------------------------------------------------------#
+
+legend_df <- expand.grid(
+  hfi = 1:3,
+  clim_velocity = 1:3
+) |>
+  mutate(
+    combination = paste0(clim_velocity, hfi)
+  )
+
+p_bivar_legend <- ggplot(
+  legend_df,
+  aes(x = hfi, y = clim_velocity, fill = combination)
+) +
+  geom_tile(
+    colour = "white",
+    linewidth = 0.4
+  ) +
+  scale_fill_manual(
+    values = bivar_cols,
+    guide = "none"
+  ) +
+  scale_x_continuous(
+    breaks = 1:3,
+    labels = c("Low", "Medium", "High"),
+    expand = c(0, 0)
+  ) +
+  scale_y_continuous(
+    breaks = 1:3,
+    labels = c("Low", "Medium", "High"),
+    expand = c(0, 0)
+  ) +
+  coord_fixed() +
+  labs(
+    x = "Human footprint",
+    y = "Temperature velocity"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    panel.grid = element_blank(),
+    axis.title.x = element_text(
+      size = 11,
+      margin = margin(t = 8)
+    ),
+    axis.title.y = element_text(
+      size = 11,
+      angle = 90,
+      margin = margin(r = 8)
+    ),
+    axis.text = element_text(colour = "black"),
+    plot.margin = margin(15, 15, 15, 15)
+  )
 
 #----------------------------------------------------------#
-# Combine with the existing bivariate legend
+# Combine with bivariate legend
 #----------------------------------------------------------#
 
 p_bivar_legend <- p_bivar_legend +
