@@ -39,6 +39,20 @@ biodiv_tertiles <- rast(
   )
 )
 
+hfi_tertiles <- rast(
+  file.path(
+    data_storage_path,
+    "Datasets/hfi/hfi_hkh_tertiles.tif"
+  )
+)
+
+climate_tertiles <- rast(
+  file.path(
+    data_storage_path,
+    "Datasets/temp_velocity/velocity_temp_tertiles.tif"
+  )
+)
+
 stopifnot(
   "pa_id" %in% names(pa),
   "transb" %in% names(pa),
@@ -249,3 +263,123 @@ high_biodiv_border_coverage <- high_border_cells |>
   )
 
 high_biodiv_border_coverage
+
+#----------------------------------------------------------#
+# Protection of high temperature velocity and HF border cells
+#----------------------------------------------------------#
+
+compareGeom(
+  biodiv_tertiles,
+  hfi_tertiles,
+  climate_tertiles,
+  stopOnError = TRUE
+)
+
+pressure_layers <- c(
+  hfi_tertiles,
+  climate_tertiles,
+  border_mask,
+  pa_mask,
+  tpca_mask
+)
+
+names(pressure_layers) <- c(
+  "hfi",
+  "temp_velocity",
+  "border",
+  "pca",
+  "tpca"
+)
+
+# Retain missing pressure values here so each individual
+# pressure can use all its available cells.
+pressure_cells <- as.data.frame(
+  pressure_layers,
+  na.rm = FALSE
+) |>
+  filter(border == 1)
+
+# Select cells for each pressure category
+high_pressure_cells <- bind_rows(
+  pressure_cells |>
+    filter(hfi == 3) |>
+    mutate(pressure = "High human footprint"),
+  
+  pressure_cells |>
+    filter(temp_velocity == 3) |>
+    mutate(pressure = "High temperature velocity"),
+  
+  pressure_cells |>
+    filter(hfi == 3, temp_velocity == 3) |>
+    mutate(pressure = "Both high")
+)
+
+# Summarise protection within each category
+high_pressure_border_coverage <- high_pressure_cells |>
+  group_by(pressure) |>
+  summarise(
+    n_high_border_cells = n(),
+    
+    n_covered_by_PCA = sum(pca == 1),
+    pct_covered_by_PCA =
+      100 * n_covered_by_PCA / n_high_border_cells,
+    
+    n_covered_by_TPCA = sum(tpca == 1),
+    pct_covered_by_TPCA =
+      100 * n_covered_by_TPCA / n_high_border_cells,
+    
+    .groups = "drop"
+  )
+
+high_pressure_border_coverage
+
+#----------------------------------------------------------#
+# Protection where biodiversity and both pressures are high
+#----------------------------------------------------------#
+
+
+overlap_layers <- c(
+  biodiv_tertiles,
+  hfi_tertiles,
+  climate_tertiles,
+  border_mask,
+  pa_mask,
+  tpca_mask
+)
+
+names(overlap_layers) <- c(
+  "biodiversity",
+  "hfi",
+  "temp_velocity",
+  "border",
+  "pca",
+  "tpca"
+)
+
+all_high_border_cells <- as.data.frame(
+  overlap_layers,
+  na.rm = TRUE
+) |>
+  filter(
+    border == 1,
+    biodiversity == 3,
+    hfi == 3,
+    temp_velocity == 3
+  )
+
+all_high_border_coverage <- all_high_border_cells |>
+  summarise(
+    n_all_high_border_cells = n(),
+    
+    n_covered_by_PCA = sum(pca == 1),
+    pct_covered_by_PCA =
+      100 * n_covered_by_PCA /
+      na_if(n_all_high_border_cells, 0L),
+    
+    n_covered_by_TPCA = sum(tpca == 1),
+    pct_covered_by_TPCA =
+      100 * n_covered_by_TPCA /
+      na_if(n_all_high_border_cells, 0L)
+  )
+
+all_high_border_coverage
