@@ -19,6 +19,15 @@ source(here::here("R/00_Config_file.R"))
 # Load tertile rasters
 #----------------------------------------------------------#
 
+border_segments <- st_read(
+  file.path(
+    data_storage_path,
+    "Datasets/GADM/border_segments_GADM.shp"
+  ))
+
+plot(border_segments)
+
+
 # species list
 species_list <- readxl::read_excel(
   file.path(
@@ -63,27 +72,6 @@ pa_plot <- pa_merge_tr_country |>
   arrange(pa_type)
 
 
-# seg_id --> link with transb species
-border_segments <- st_read(
-  file.path(
-    data_storage_path,
-    "Datasets/GADM/segment_buffers_10_GADM.shp"))
-
-# Join transboundary mammal richness to the original border lines
-border_segments_richness <- border_segments |>
-  dplyr::mutate(seg_id = as.character(seg_id)) |>
-  dplyr::left_join(
-    species_list_transb |>
-      dplyr::transmute(seg_id = as.character(seg_id), n_species),
-    by = "seg_id"
-  )
-
-# Check which segments have no matching richness value
-border_segments_richness |>
-  sf::st_drop_geometry() |>
-  dplyr::filter(is.na(n_species)) |>
-  dplyr::select(seg_id)
-
 #-------------------------------------------------------------------------------#
 # select only where biodiversity == 3 and remake bivariate plot for border regions
 #------------------------------------------------------------------------------#
@@ -127,24 +115,36 @@ map_colours <- c(
 #----------------------------------------------------------#
 # Panel A Prio areas and protected not protected
 #----------------------------------------------------------#
-p_map <- ggplot() +
-  geom_sf(
-    data = pa_plot,
-    aes(fill = pa_type),
-    colour = NA,
-    alpha = 0.35
-  ) +
-  scale_fill_manual(
-    values = c(
-      "Non-border" = "#C9A77D",
-      "Border" = "#8C5638"
-    ),
-    guide = "none"
-  ) +
-  ggnewscale::new_scale_fill() +
-  geom_raster(
+pa_non_border <- pa_plot |>
+  dplyr::filter(pa_type == "Non-border")
+
+# Dissolve shared edges so adjacent border TPCAs share one outline
+pa_border <- pa_plot |>
+  dplyr::filter(pa_type == "Border") |>
+  sf::st_geometry() |>
+  sf::st_union() |>
+  sf::st_as_sf()
+
+cell_size <- terra::res(border_tertiles)
+
+p_a <- ggplot() +
+  geom_tile(
     data = map_df,
-    aes(x = x, y = y, fill = map_class, alpha = opacity)
+    aes(x = x, y = y, fill = map_class, alpha = opacity),
+    width = cell_size[1],
+    height = cell_size[2]
+  ) +
+  geom_sf(
+    data = pa_border,
+    fill = "transparent",
+    colour = "grey25",
+    linewidth = 0.3
+  ) +
+  geom_sf(
+    data = border_segments,
+    fill = NA,
+    colour = "grey35",
+    linewidth = 0.1
   ) +
   scale_alpha_identity() +
   scale_fill_manual(
@@ -155,12 +155,6 @@ p_map <- ggplot() +
     guide = guide_legend(
       override.aes = list(alpha = grey_alpha)
     )
-  ) +
-  geom_sf(
-    data = hkh_shape,
-    fill = NA,
-    colour = "black",
-    linewidth = 0.25
   ) +
   coord_sf(
     crs = sf::st_crs(terra::crs(border_tertiles)),
@@ -174,4 +168,196 @@ p_map <- ggplot() +
     legend.text = element_text(size = 10)
   )
 
-plot(p_map)
+plot(p_a)
+
+
+#----------------------------------------------------------#
+# Panel B bar chart
+#----------------------------------------------------------#
+
+
+# Identify globally threatened species across all rows for each species
+global_status <- species_list |>
+  transmute(
+    species = str_squish(species),
+    status = str_to_lower(str_squish(status_summary_global))
+  ) |>
+  filter(!is.na(species), species != "") |>
+  group_by(species) |>
+  summarise(
+    globally_threatened = any(status %in% c("threatened", "threathened")),
+    .groups = "drop"
+  )
+
+# Count each species once per country pair
+country_pair_summary <- species_list |>
+  filter(transboundary == TRUE) |>
+  transmute(
+    species = str_squish(species),
+    country_pair = as.character(country_pairs)
+  ) |>
+  separate_longer_delim(country_pair, delim = ";") |>
+  mutate(country_pair = str_squish(country_pair)) |>
+  filter(
+    !is.na(species), species != "",
+    !is.na(country_pair), !country_pair %in% c("", "NA")
+  ) |>
+  distinct(country_pair, species) |>
+  left_join(global_status, by = "species", relationship = "many-to-one") |>
+  summarise(
+    n_species = n(),
+    n_threatened = sum(globally_threatened),
+    .by = country_pair
+  ) |>
+  arrange(desc(n_species), country_pair)
+
+country_pair_summary
+
+# Draw the total first, then overlay the threatened subset
+p_transboundary <- ggplot(
+  country_pair_summary,
+  aes(y = reorder(country_pair, n_species))
+) +
+  geom_col(aes(x = n_species, fill = "Other shared species"), width = 0.85) +
+  geom_col(
+    aes(x = n_threatened, fill = "Globally threatened"),
+    width = 0.72
+  ) +
+  geom_text(aes(x = n_species, label = n_species), hjust = -0.25, size = 10) +
+  scale_fill_manual(
+    values = c(
+      "Globally threatened" = "#245A81",
+      "Other shared species" = "#C9DCEB"
+    ),
+    breaks = c("Globally threatened", "Other shared species"),
+    name = NULL
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Number of shared mammal species", y = NULL) +
+  theme_minimal(base_size = 18) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+plot(p_transboundary)
+
+#----------------------------------------------------------#
+# Panel B | Transboundary mammal richness by border segment
+#----------------------------------------------------------#
+
+# Use the original border segment lines
+stopifnot(
+  all(sf::st_geometry_type(border_segments) %in%
+        c("LINESTRING", "MULTILINESTRING"))
+)
+
+richness_breaks <- c(70, 110, 150, 190, 230, 280)
+richness_labels <- c(
+  "70 to <110",
+  "110 to <150",
+  "150 to <190",
+  "190 to <230",
+  "230 to <280"
+)
+richness_widths <- c(0.35, 0.85, 1.6, 2.8, 4.5)
+richness_colours <- c("#B5CFE3", "#84AFCE", "#5288B3", "#2C608D", "#12365B")
+
+# Join species counts and assign a richness class to each segment
+border_segments_richness <- border_segments |>
+  dplyr::mutate(seg_id = as.character(seg_id)) |>
+  dplyr::left_join(
+    species_list_transb |>
+      dplyr::transmute(seg_id = as.character(seg_id), n_species),
+    by = "seg_id",
+    relationship = "many-to-one"
+  ) |>
+  dplyr::mutate(
+    richness_class = cut(
+      n_species,
+      breaks = richness_breaks,
+      labels = richness_labels,
+      right = FALSE
+    )
+  )
+
+# Check segments omitted from the map
+border_segments_richness |>
+  sf::st_drop_geometry() |>
+  dplyr::filter(is.na(richness_class)) |>
+  dplyr::distinct(seg_id, n_species)
+
+p_b <- ggplot() +
+  geom_sf(
+    data = dplyr::filter(border_segments_richness, !is.na(richness_class)),
+    aes(linewidth = richness_class, colour = richness_class),
+    lineend = "butt",
+    show.legend = TRUE
+  ) +
+  scale_linewidth_manual(
+    limits = richness_labels,
+    values = richness_widths,
+    guide = "none"
+  ) +
+  scale_colour_manual(
+    limits = richness_labels,
+    values = richness_colours,
+    name = "Transboundary mammal\nspecies richness",
+    guide = guide_legend(
+      override.aes = list(linewidth = richness_widths)
+    )
+  ) +
+  coord_sf(expand = FALSE) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    legend.title = element_text(size = 15),
+    legend.text = element_text(size = 15)
+  )
+
+plot(p_b)
+
+
+#----------------------------------------------------------#
+# Save
+#----------------------------------------------------------#
+
+output_dir <- file.path(
+  data_storage_path,
+  "MS_FIG_TABL/Figures/pre_inkscape"
+)
+
+ggsave(
+  filename = file.path(
+    output_dir,
+    "FIG_05_synthesis_p_a.svg"
+  ),
+  plot = p_a,
+  device = svglite::svglite,
+  width = 13,
+  height = 7
+)
+
+ggsave(
+  filename = file.path(
+    output_dir,
+    "FIG_05_synthesis_bargraph.svg"
+  ),
+  plot = p_transboundary,
+  device = svglite::svglite,
+  width = 13,
+  height = 7
+)
+
+ggsave(
+  filename = file.path(
+    output_dir,
+    "FIG_05_synthesis_p_b.svg"
+  ),
+  plot = p_b,
+  device = svglite::svglite,
+  width = 13,
+  height = 7,
+  bg = "transparent"
+)
