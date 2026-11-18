@@ -1,51 +1,159 @@
+library(terra)
+library(ggplot2)
+library(patchwork)
 
-clim_velocity_temp_capped <- rast(paste0(data_storage_path,"Datasets/temp_velocity/clim_velocity_temp_capped.tif"))
+# Load rasters ------------------------------------------------------------
 
-png(
+clim_velocity <- rast(file.path(
+  data_storage_path, "Datasets/temp_velocity/clim_velocity_temp_capped.tif"
+))
+climate_tertiles <- rast(file.path(
+  data_storage_path, "Datasets/temp_velocity/velocity_temp_tertiles.tif"
+))
+
+hfi <- rast(file.path(
+  data_storage_path, "Datasets/hfi/hfi_hkh_resample.tif"
+))
+hfi_tertiles <- rast(file.path(
+  data_storage_path, "Datasets/hfi/hfi_hkh_tertiles.tif"
+))
+
+biodiv <- rast(file.path(
+  data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif"
+))
+biodiv_tertiles <- rast(file.path(
+  data_storage_path, "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"
+))
+
+# Palettes and breaks -----------------------------------------------------
+
+map_palettes <- list(
+  biodiversity = c("#FFF0E5", "#D1D1BE", "#8FAFAF", "#477F9B", "#284B83", "#24205C"),
+  hfi          = c("#DFEBD0", "#A8CDB4", "#69ADA0", "#34888C", "#245F78", "#173B5E"),
+  temperature  = c("#FFF5B0", "#E8CF45", "#D99A22", "#B96017", "#843313", "#421B19")
+)
+
+hfi_breaks <- c(0, 0.01, 0.03, 0.06, 0.10, 0.17, 0.30, Inf)
+hfi_labels <- c(
+  "0–0.01", ">0.01–0.03", ">0.03–0.06", ">0.06–0.10",
+  ">0.10–0.17", ">0.17–0.30", ">0.30"
+)
+
+temp_breaks <- c(0, 0.05, 0.1, 0.25, 0.5, 1, 5, Inf)
+temp_labels <- c(
+  "0–0.05", ">0.05–0.1", ">0.1–0.25", ">0.25–0.5",
+  ">0.5–1", ">1–5", ">5"
+)
+
+# Build one map -----------------------------------------------------------
+
+make_raster_map <- function(r, palette, legend_title, tag,
+                            breaks = NULL, band_labels = NULL,
+                            tertiles = FALSE) {
+  map_data <- as.data.frame(r, xy = TRUE, na.rm = TRUE)
+  names(map_data) <- c("x", "y", "value")
+  
+  if (tertiles) {
+    map_data$value <- factor(
+      map_data$value,
+      levels = c(1, 2, 3),
+      labels = c("Low", "Medium", "High")
+    )
+  } else if (!is.null(breaks)) {
+    map_data$value <- cut(
+      map_data$value,
+      breaks = breaks,
+      labels = band_labels,
+      include.lowest = TRUE,
+      right = TRUE
+    )
+  }
+  
+  if (is.factor(map_data$value)) {
+    classes <- levels(map_data$value)
+    colours <- grDevices::colorRampPalette(palette)(length(classes))
+    fill_scale <- scale_fill_manual(
+      name = legend_title,
+      values = setNames(colours, classes),
+      limits = classes,
+      drop = FALSE,
+      na.value = "transparent",
+      na.translate = FALSE
+    )
+  } else {
+    fill_scale <- scale_fill_gradientn(
+      name = legend_title,
+      colours = palette,
+      na.value = "transparent"
+    )
+  }
+  
+  ggplot(map_data, aes(x = x, y = y, fill = value)) +
+    geom_raster() +
+    coord_sf(crs = sf::st_crs(terra::crs(r)), expand = FALSE) +
+    fill_scale +
+    labs(tag = tag) +
+    theme_void() +
+    theme(
+      legend.position = "right",
+      legend.title = element_text(size = 9),
+      legend.text = element_text(size = 8),
+      legend.key.size = grid::unit(3.5, "mm"),
+      plot.title = element_text(size = 13, hjust = 0.5),
+      plot.tag = element_text(size = 20),
+      plot.tag.position = c(0.02, 0.98),
+      plot.margin = margin(3, 3, 3, 3)
+    )
+}
+
+# Assemble the panels, left to right by row ------------------------------
+
+p_biodiv_cont <- make_raster_map(
+  biodiv, map_palettes$biodiversity, "Biodiversity\ncomposite", "A"
+) 
+
+p_biodiv <- make_raster_map(
+  biodiv_tertiles, map_palettes$biodiversity, "Biodiversity\ncomposite", "B",
+  tertiles = TRUE
+) 
+
+p_hfi_cont <- make_raster_map(
+  hfi, map_palettes$hfi, "Human footprint", "C",
+  breaks = hfi_breaks, band_labels = hfi_labels
+)
+
+p_hfi <- make_raster_map(
+  hfi_tertiles, map_palettes$hfi, "Human footprint", "D",
+  tertiles = TRUE
+)
+
+p_temp_cont <- make_raster_map(
+  clim_velocity, map_palettes$temperature, "Temperature\nvelocity", "E",
+  breaks = temp_breaks, band_labels = temp_labels
+)
+
+p_temp <- make_raster_map(
+  climate_tertiles, map_palettes$temperature, "Temperature\nvelocity", "F",
+  tertiles = TRUE
+)
+
+combined_maps <- wrap_plots(
+  p_biodiv_cont, p_biodiv,
+  p_hfi_cont,    p_hfi,
+  p_temp_cont,   p_temp,
+  ncol = 2,
+  byrow = TRUE
+)
+
+combined_maps
+
+ggsave(
   filename = file.path(
-    data_storage_path,
-    "MS_FIG_TABL",
-    "Figures",
-    "Suppl_temp_velocity.png"
+    data_storage_path, "MS_FIG_TABL/Figures/Supp_var_cont_tertiles.png"
   ),
-  width = 8,
-  height = 5,
+  plot = combined_maps,
+  width = 14,
+  height = 11,
   units = "in",
-  res = 300
+  dpi = 300
 )
-
-plot(
-  clim_velocity_temp_capped,
-  breaks = c(0, 0.05, 0.1, 0.25, 0.5, 1, 5, Inf),
-  col = hcl.colors(7, "Viridis"),
-  main = "Temperature velocity (km/year)",
-  plg = list(cex = 0.8)
-)
-
-dev.off()
-
-
-
-hfi <- rast(paste0(data_storage_path,"Datasets/hfi/hfi_hkh_resample.tif"))
-
-png(
-  filename = file.path(
-    data_storage_path,
-    "MS_FIG_TABL",
-    "Figures",
-    "Suppl_hfi_raw.png"
-  ),
-  width = 8,
-  height = 5,
-  units = "in",
-  res = 300
-)
-
-plot(
-  hfi,
-  col = hcl.colors(7, "Viridis"),
-  main = "Human footprint index",
-  plg = list(cex = 0.8)
-)
-
-dev.off()
