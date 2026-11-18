@@ -3,57 +3,82 @@
 # how many of the transboundary species are assessed by only one country, both or how do the assessments differ
 #---------------------------------------------------------------------------------------------------------------#
 
-# check out e.g.,  different assessments across different countries
+# 🔁🔁🔁🔁🔁🔁 check disagreeing asseessments for same country
 
 # load transboundary species df 
 
 species_list_ass <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_updated.xlsx"),na=c("NA")
-) |> select(species,status_summary_national,status_code_national,countries_iso,status_summary_global)|>
-  mutate(
-    countries_iso = if_else(
-      str_squish(countries_iso) ==
-        "Nepal, India, Pakistan, Myanmar, Viet Nam, Thailand, Indonesia, Philippines (the), Singapore",
-      "South Asian CAMP, no ref to country",
-      countries_iso
-    )
-  ) 
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/HKH_mammal_list",
+    "species_list_HKH_mammals_ANALYSES.xlsx"
+  ),na=c("NA")) |> 
+  select(species,status_summary_national,status_code_national,country_nat_ass,status_summary_global,transboundary,country_pairs)
 
-
-species_list_transb <- readxl::read_excel(
-  file.path(data_storage_path, "Output/transboundary/border_species/transboundary_species_segments.xlsx")
-) |>
-  filter(transboundary == "yes")|>
-  distinct(species,pair_id,country_a,country_b)
 
 
 #---------------------------------------------#
 # join assessments by country
 #---------------------------------------------#
+library(dplyr)
+library(tidyr)
+library(stringr)
+
+# One row per species and border pair
+species_list_transb <- species_list_ass |>
+  filter(transboundary == TRUE, !is.na(country_pairs)) |>
+  distinct(species, country_pairs) |>
+  separate_longer_delim(country_pairs, delim = ";") |>
+  mutate(country_pairs = str_trim(country_pairs)) |>
+  filter(country_pairs != "") |>
+  separate_wider_delim(
+    country_pairs,
+    delim = "-",
+    names = c("country_a", "country_b")
+  ) |>
+  mutate(across(c(country_a, country_b), str_trim)) |>
+  distinct(species, country_a, country_b)
+
+# One assessment per species and country
 assessment_lookup <- species_list_ass |>
+  transmute(
+    species,
+    country = str_trim(country_nat_ass),
+    status_summary_global,
+    status_summary_national,
+    status = str_trim(status_code_national)
+  ) |>
+  filter(!is.na(country), country != "", !is.na(status), status != "") |>
   distinct()
 
+# Attach assessments to each side of the border
 border_species_assessments <- species_list_transb |>
   left_join(
-    assessment_lookup,
-    by = c("species", "country_a" = "countries_iso")
-  ) |>
-  rename(
-    status_summary_global_a = status_summary_global,
-    status_summary_national_a = status_summary_national,
-    status_a = status_code_national
+    assessment_lookup |>
+      rename(
+        status_summary_global_a = status_summary_global,
+        status_summary_national_a = status_summary_national,
+        status_a = status
+      ),
+    by = c("species", "country_a" = "country"),
+    relationship = "many-to-one"
   ) |>
   left_join(
-    assessment_lookup,
-    by = c("species", "country_b" = "countries_iso")
-  ) |>
-  rename(
-    status_summary_global_b = status_summary_global,
-    status_summary_national_b = status_summary_national,
-    status_b = status_code_national
-  )|>
-  distinct()
+    assessment_lookup |>
+      rename(
+        status_summary_global_b = status_summary_global,
+        status_summary_national_b = status_summary_national,
+        status_b = status
+      ),
+    by = c("species", "country_b" = "country"),
+    relationship = "many-to-one"
+  )
 
+
+assessment_lookup |>
+  add_count(species, country, name = "n_records") |>
+  filter(n_records > 1) |>
+  arrange(species, country, status)
 #---------------------------------------------#
 # differences in assessments per country
 #---------------------------------------------#

@@ -22,11 +22,11 @@ lims <- range(
 p_global <- ggplot() +
   geom_spatraster(data = threatened) +
   scale_fill_viridis_c(
+    name = "Threatened species\nrichness",
     option = "inferno",
-    direction=-1,
+    direction = -1,
     limits = lims,
-    na.value = NA,
-    guide = guide_colorbar(title = NULL)
+    na.value = NA
   ) +
   theme_minimal(base_size = 10) +
   theme(
@@ -42,11 +42,11 @@ p_global <- ggplot() +
 p_national <- ggplot() +
   geom_spatraster(data = threatened_nat) +
   scale_fill_viridis_c(
+    name = "Threatened species\nrichness",
     option = "inferno",
-    direction=-1,
+    direction = -1,
     limits = lims,
-    na.value = NA,
-    guide = guide_colorbar(title = NULL)
+    na.value = NA
   ) +
   theme_minimal(base_size = 10) +
   theme(
@@ -60,26 +60,29 @@ p_national <- ggplot() +
   ggtitle("National")
 
 
-comb <- (p_global | p_national) +
+panel_theme <- theme(
+  plot.tag = element_text(size = 30),
+  legend.position = "right",
+  legend.text = element_text(size = 14),
+  legend.title = element_text(size = 14)
+)
+
+comb <- (
+  (p_global + labs(tag = "A") + panel_theme) |
+    (p_national + labs(tag = "B") + panel_theme)
+) +
   plot_layout(guides = "collect") +
-  plot_annotation(
-    tag_levels = "A",
-    theme = theme(
-      plot.tag = element_text(size = 32)
-    )
-  ) +
-  theme(
-    legend.position = "right",
-    legend.text = element_text(size = 14),
-    legend.title = element_text(size = 14)
-  )
+  plot_annotation(theme = theme(legend.position = "right"))
 
 comb
-# save
+
+
 ggsave(
-  filename = paste0(data_storage_path, "Output/threat_assessments/glob_nat_assessments.png"),
+  paste0(data_storage_path, "MS_FIG_TABL/Figures/Suppl_threatened_species_richness.png"),
   plot = comb,
-  width = 14,
-  height = 5,
-  dpi = 300
+  width = 32,
+  height = 16,
+  units = "cm"
 )
+
+
