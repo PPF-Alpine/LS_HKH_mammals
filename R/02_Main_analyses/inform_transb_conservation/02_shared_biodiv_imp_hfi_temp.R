@@ -120,10 +120,44 @@ overall_border_overlap <- high_biodiv_border_cells |>
   )
 
 overall_border_overlap
+border_tertile_pct <- vals |>
+  filter(!is.na(cell)) |>
+  distinct(cell, .keep_all = TRUE) |>
+  select(
+    `Biodiversity importance` = biodiversity,
+    HFI = hfi,
+    `Temperature velocity` = clim_velocity
+  ) |>
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "tertile"
+  ) |>
+  group_by(variable) |>
+  summarise(
+    n_valid_cells = sum(tertile %in% 1:3),
+    n_high = sum(tertile == 3, na.rm = TRUE),
+    n_medium = sum(tertile == 2, na.rm = TRUE),
+    n_low = sum(tertile == 1, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    pct_high = round(100 * n_high / na_if(n_valid_cells, 0L), 1),
+    pct_medium = round(100 * n_medium / na_if(n_valid_cells, 0L), 1),
+    pct_low = round(100 * n_low / na_if(n_valid_cells, 0L), 1)
+  ) |>
+  select(variable, pct_high, pct_medium, pct_low, n_valid_cells)
+
+border_tertile_pct
 #----------------------------------------------------------#
 # save as xlsx
 #----------------------------------------------------------#
 
-writexl::write_xlsx(buffer_stats,paste0(data_storage_path,"Output/priority_indices/dataframes/buffer_stats_border.xlsx"))
+writexl::write_xlsx(overall_border_overlap,paste0(data_storage_path,"Output/priority_indices/dataframes/biodiv_pressure_overlap_10km.xlsx"))
+
+
+writexl::write_xlsx(border_tertile_pct,paste0(data_storage_path,"Output/priority_indices/dataframes/border_tertile_pct_10km.xlsx"))
+
+
 
 

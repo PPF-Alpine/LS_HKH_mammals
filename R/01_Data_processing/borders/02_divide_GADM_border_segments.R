@@ -2,6 +2,10 @@ library(sf)
 library(dplyr)
 library(purrr)
 
+crs_hkh <- paste(
+  "+proj=aeqd +lat_0=30 +lon_0=85",
+  "+datum=WGS84 +units=m +no_defs"
+)
 #----------------------------------------------------------#
 # read in the cleaned shp
 #----------------------------------------------------------#
@@ -90,10 +94,17 @@ border_buffer_10 <- st_sf(
   )
 )
 
-border_buffer_30 <- st_sf(
+border_buffer_25 <- st_sf(
   geometry = st_buffer(
     st_union(st_geometry(pairwise_borders)),
-    dist = 30000
+    dist = 25000
+  )
+)
+
+border_buffer_50 <- st_sf(
+  geometry = st_buffer(
+    st_union(st_geometry(pairwise_borders)),
+    dist = 50000
   )
 )
 
@@ -111,13 +122,19 @@ segment_buffers_10 <- st_buffer(
   endCapStyle = "FLAT"  # controls end of border buffers
 )
 
-# 30 km 
-segment_buffers_30 <- st_buffer(
+# 25 km 
+segment_buffers_25 <- st_buffer(
   border_segments,
-  dist = 30000,
+  dist = 25000,
   endCapStyle = "FLAT"  # controls end of border buffers
 )
 
+# 50 km 
+segment_buffers_50 <- st_buffer(
+  border_segments,
+  dist = 50000,
+  endCapStyle = "FLAT"  # controls end of border buffers
+)
 
 #----------------------------------------------------------#
 # save border segments 
@@ -136,8 +153,14 @@ st_write(
 )
 
 st_write(
-  border_buffer_30,
-  file.path(data_storage_path, "Datasets/GADM/border_buffer_30_GADM.shp"),
+  border_buffer_25,
+  file.path(data_storage_path, "Datasets/GADM/border_buffer_25_GADM.shp"),
+  delete_layer = TRUE
+)
+
+st_write(
+  border_buffer_50,
+  file.path(data_storage_path, "Datasets/GADM/border_buffer_50_GADM.shp"),
   delete_layer = TRUE
 )
 
@@ -148,9 +171,14 @@ st_write(
 )
 
 st_write(
-  segment_buffers_30,
-  file.path(data_storage_path, "Datasets/GADM/segment_buffers_30_GADM.shp"),
+  segment_buffers_25,
+  file.path(data_storage_path, "Datasets/GADM/segment_buffers_25_GADM.shp"),
   delete_layer = TRUE
 )
 
 
+st_write(
+  segment_buffers_50,
+  file.path(data_storage_path, "Datasets/GADM/segment_buffers_50_GADM.shp"),
+  delete_layer = TRUE
+)

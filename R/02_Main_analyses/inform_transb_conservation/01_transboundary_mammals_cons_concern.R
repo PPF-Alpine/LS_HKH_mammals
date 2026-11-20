@@ -1,3 +1,6 @@
+
+source(here::here("R/00_Config_file.R"))
+
 #---------------------------------------------#
 # load files
 #---------------------------------------------#
@@ -204,7 +207,8 @@ pair_assessments <- species_pairs |>
       category_1 == category_2 ~ "Both assessed: same category",
       TRUE ~ "Both assessed: different categories"
     )
-  )
+  )|>
+  distinct()
 
 #  individual comparisons
 pair_assessments
