@@ -116,10 +116,18 @@ make_raster_map <- function(r, palette, legend_title, tag,
     labs(tag = tag) +
     theme_void() +
     theme(
-      legend.position = "right",
-      legend.title = element_text(size = 9),
-      legend.text = element_text(size = 8),
-      legend.key.size = grid::unit(3.5, "mm"),
+      legend.position = "inside",
+      legend.position.inside = c(0.02, 0.03),
+      legend.justification = c(0, 0),
+      legend.direction = "vertical",
+      legend.title = element_text(size = 12, face = "bold"),
+      legend.text = element_text(size = 11),
+      legend.key.size = grid::unit(4, "mm"),
+      legend.background = element_rect(
+        fill = scales::alpha("white", 0.9),
+        colour = NA
+      ),
+      legend.margin = margin(4, 5, 4, 5),
       plot.title = element_text(size = 13, hjust = 0.5),
       plot.tag = element_text(size = 20),
       plot.tag.position = c(0.02, 0.98),
@@ -204,3 +212,14 @@ ggsave(
   units = "in",
   dpi = 300
 )
+
+out_fig_dir <- file.path(data_storage_path, "MS_FIG_TABL/Figures/pre_inkscape")
+ggsave(
+  filename = file.path(out_fig_dir, "Supp_var_cont_tertiles_all_scen.svg"),
+  plot = combined_maps,
+  width = 14,
+  height = 18,
+  units = "in",
+  dpi = 300
+)
+
