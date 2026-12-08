@@ -7,26 +7,23 @@ library(tibble)
 source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
-# 1. Read species list and HKH template
+# load species list and HKH template
 #----------------------------------------------------------#
 
 species_list <- readxl::read_excel(
   file.path(
     data_storage_path,
-    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
-  )
-) |>
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx")) |>
   rename(sciname = species)
 
 template <- rast(
-  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
-)
+  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
 
 # Calculate HKH grid-cell areas once
 hkh_cell_area <- cellSize(template, unit = "km")
 
 #----------------------------------------------------------#
-# 2. Select one raster per species in the species list
+#  get raster for each species in the  list
 #----------------------------------------------------------#
 
 files <- list.files(
@@ -40,12 +37,11 @@ raster_files <- tibble(
   sciname = basename(files) |>
     tools::file_path_sans_ext() |>
     str_extract("^[^_]+_[^_]+") |>
-    str_replace_all("_", " ")
-) |>
+    str_replace_all("_", " ")) |>
   filter(sciname %in% species_list$sciname) |>
   distinct(sciname, .keep_all = TRUE)
 
-# Check species without a matching raster
+# check if there are species without a matching raster
 missing_rasters <- species_list |>
   distinct(sciname) |>
   anti_join(raster_files |> select(sciname), by = "sciname")
@@ -54,11 +50,10 @@ missing_rasters
 
 message(
   nrow(raster_files), " species will be processed; ",
-  nrow(missing_rasters), " species have no matching raster."
-)
+  nrow(missing_rasters), " species have no matching raster.")
 
 #----------------------------------------------------------#
-# 3. Calculate full-range and HKH areas per species
+# full-range and HKH range per species
 #----------------------------------------------------------#
 
 res <- map2_dfr(
@@ -70,7 +65,7 @@ res <- map2_dfr(
     
     r <- rast(fp)
     
-    # Full elevationally refined range, before clipping to HKH
+    # elevationally refined range before clipping to HKH
     total_cells <- global(r, "sum", na.rm = TRUE)[1, 1]
     
     total_area <- global(
@@ -79,14 +74,14 @@ res <- map2_dfr(
       na.rm = TRUE
     )[1, 1]
     
-    # Align species raster to the HKH template
+    # aligns species raster to the HKH template
     if (!same.crs(r, template)) {
       r_hkh <- project(r, template, method = "near")
     } else {
       r_hkh <- resample(r, template, method = "near")
     }
     
-    # Exclude cells where the HKH template is NA
+    # 
     r_hkh <- mask(r_hkh, template)
     
     hkh_cells <- global(r_hkh, "sum", na.rm = TRUE)[1, 1]
@@ -113,14 +108,13 @@ res <- map2_dfr(
 )
 
 #----------------------------------------------------------#
-# 4. Save results
+# save results to metadata folder
 #----------------------------------------------------------#
 
 out_path <- file.path(
   data_storage_path,
-  "Datasets/species_list/species_metadata/hkh_mammals_area.csv"
-)
+  "Datasets/species_list/species_metadata/hkh_mammals_area.csv")
 
-dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
+#dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
 
 readr::write_csv(res, out_path)

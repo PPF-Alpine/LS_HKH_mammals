@@ -17,24 +17,20 @@ source(here::here("R/00_Config_file.R"))
 species_list <- readxl::read_excel(
   file.path(
     data_storage_path,
-    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
-  )
-) |>
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx")) |>
   rename(sciname = species)
 
 files <- list.files(
   file.path(data_storage_path, "Datasets/species_list/rasterfiles"),
   pattern = "\\.tif$",
-  full.names = TRUE
-)
+  full.names = TRUE)
 
 raster_files <- tibble(
   file = files,
   sciname = basename(files) |>
     tools::file_path_sans_ext() |>
     str_extract("^[^_]+_[^_]+") |>
-    str_replace_all("_", " ")
-) |>
+    str_replace_all("_", " ")) |>
   filter(sciname %in% species_list$sciname) |>
   distinct(sciname, .keep_all = TRUE)
 
@@ -43,13 +39,9 @@ raster_files <- tibble(
 #---------------------------------------------#
 
 pa_shp <- sf::st_read(
-  file.path(
-    data_storage_path,
-    "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_cHN_FINAL_clean.shp"
-  )
-) |>
-  sf::st_transform(crs = terra::crs(template)) |>
-  sf::st_make_valid()
+  file.path(data_storage_path,
+    "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_cHN_FINAL_clean.shp")) |>
+  sf::st_transform(crs = terra::crs(template)) |> sf::st_make_valid()
 
 pa_shp$protected <- 1L
 
@@ -80,12 +72,11 @@ pa_overlap_test <- purrr::map_dfr(
   pa_raster = pa_raster
 )
 
-# run all 
+# run all species
 pa_overlap <- purrr::map_dfr(
   files,
   calculate_pa_overlap,
-  pa_raster = pa_raster
-)
+  pa_raster = pa_raster)
 
 
 length(unique(pa_overlap$species))
@@ -101,11 +92,9 @@ pa_overlap_subset <- pa_overlap|>
 
 writexl::write_xlsx(
   pa_overlap_subset,
-  file.path(data_storage_path, "Datasets/species_list/species_metadata/species_protected_area_overlap.xlsx")
-)
+  file.path(data_storage_path, "Datasets/species_list/species_metadata/species_protected_area_overlap.xlsx"))
 
 # also save the PA raster 
 terra::writeRaster(pa_raster,file.path(
   data_storage_path,
-  "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_cHN_FINAL_clean.tiff"
-))
+  "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_cHN_FINAL_clean.tiff"))

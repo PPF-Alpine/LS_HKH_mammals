@@ -1,21 +1,4 @@
 #----------------------------------------------------------#
-#
-#
-#                       Project name
-#
-#                       Config file
-#                 
-#
-#                         Names 
-#                         Year
-#
-#----------------------------------------------------------#
-# Configuration script with the variables that should be consistent throughout 
-#   the whole repo. It loads packages, defines important variables, 
-#   authorises the user, and saves config file.
-
-
-#----------------------------------------------------------#
 # 1. Load packages -----
 #----------------------------------------------------------#
 

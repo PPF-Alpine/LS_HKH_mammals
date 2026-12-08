@@ -1,6 +1,9 @@
 
+# follow up from 06 identify border species
+
+
 #----------------------------------------------------------#
-# 1. Split buffers into their two country sides
+# split brder buffers into their two country sides
 #----------------------------------------------------------#
 
 countries_work <- countries_sf |>
@@ -10,8 +13,7 @@ countries_work <- countries_sf |>
 
 buffer_sides <- st_intersection(
   buffers |> select(seg_id, country_a, country_b),
-  countries_work
-) |>
+  countries_work) |>
   mutate(
     side = case_when(
       side_country == country_a ~ "a",
@@ -24,7 +26,7 @@ buffer_sides <- st_intersection(
   summarise(.groups = "drop")
 
 #----------------------------------------------------------#
-# 2. Check both sides for species already present
+# check both sides if species are present
 #----------------------------------------------------------#
 
 candidates <- presence_long |>
@@ -46,7 +48,7 @@ across_border_results <- map_dfr(
     
     sides <- st_transform(sides, terra::crs(r))
     
-    # Sum fractional presence-cell coverage on each side
+    # Sum presence-cell coverage on each side of border
     side_presence <- exactextractr::exact_extract(
       r > 0,
       sides,
@@ -59,7 +61,7 @@ across_border_results <- map_dfr(
       mutate(present = side_presence > 0) |>
       select(seg_id, side, present)
     
-    # Retain both sides even if a side polygon was absent
+    # keep both sides also if species is absent
     tidyr::expand_grid(
       seg_id = segments$seg_id,
       side = c("a", "b")
@@ -91,10 +93,8 @@ nrow(species_across_border)
 # write csv
 #----------------------------------------------------------#
 
-readr::write_csv(
-  species_across_border,
-  file.path(out_dir, "transboundary_true.csv")
-)
+readr::write_csv(species_across_border,
+  file.path(out_dir, "transboundary_true.csv"))
 
 
 

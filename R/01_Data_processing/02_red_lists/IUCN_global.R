@@ -25,7 +25,7 @@ iucn_key <-"6U8o8k6YEKh8TaGDeNonEezQQyu9vMYLUCyd"
 df <- read.csv(paste0(data_storage_path,"RL_assessments/assessment_hkh_mammals_10062025_LS.csv"))
 
 
-df <- readxl::read_xlsx(paste0(data_storage_path,"HKH_list/HKH_mammals_LS_cleaned.xlsx"))|>
+df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))|>
   janitor::clean_names()
 
 # there were species added (non gmba species) --> get iucn assessments for those, script compare_check_sp_list 

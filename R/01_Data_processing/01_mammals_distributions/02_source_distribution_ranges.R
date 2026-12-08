@@ -17,19 +17,9 @@ source(here::here("R/00_Config_file_HKH.R"))
 # 0. load files  -----
 #----------------------------------------------------------#
 
-# load files 
-# dem 
-# lc 
-# species list 
-# ecoregions
-
 
 species_list <- readxl::read_excel(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"))|>
   rename(sciname=species)
-
-# for missing species without raster (compare and check lists script)
-#species_list <- species_without_raster|>
- # rename(sciname=species)
 
 #----------------------------------------------------------#
 # Download mammal range from MDD  -----
@@ -49,12 +39,13 @@ all_sciname <- unique(species_list$sciname)
 #----------------------------------------------------------#
 # 🔁 run for all mammals download and safe to folder-----
 #----------------------------------------------------------#
-output_folder <- file.path(data_storage_path, "Datasets/species_list/MDD_downloads")
-# dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)
 
+output_folder <- file.path(data_storage_path, "Datasets/species_list/MDD_downloads")
+
+# llog potential errors
 error_log <- tibble(sciname = character(), error_msg = character())
 
-# Download and save each species separately
+# download and save each species separately
 for (sci in all_sciname) {
   
   output_file <- file.path(
@@ -74,15 +65,14 @@ for (sci in all_sciname) {
 error_log
 
 
-#----------------------------------------------------------#
-# combine into one multipolygon for easier processing later  -----
-#----------------------------------------------------------#
+#-------------------------------------------------------------------#
+# combine into one multipolygon -----
+#-------------------------------------------------------------------#
 
 map_files <- list.files(
   output_folder,
   pattern = "\\.rds$",
-  full.names = TRUE
-)
+  full.names = TRUE)
 
 length(map_files)
 
@@ -99,7 +89,5 @@ mammals_raw <- sf::st_as_sf(mammals_raw)
 sf::st_write(
   mammals_raw,
   paste0(data_storage_path, "Datasets/species_list/MDD_downloads/mammals_raw.gpkg"),
-  layer = "hkh_mammals",
-  delete_layer = TRUE
-)
+  layer = "hkh_mammals", delete_layer = TRUE)
 

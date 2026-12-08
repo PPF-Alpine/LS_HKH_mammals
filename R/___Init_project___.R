@@ -1,15 +1,3 @@
-#----------------------------------------------------------#
-#
-#
-#                     Project name
-#
-
-#
-#----------------------------------------------------------#
-
-# Script to prepare all necessary components of environment to run the Project.
-#   Needs to be run only once
-
 
 #----------------------------------------------------------#
 # Step 1: Install 'renv' package -----
@@ -151,17 +139,3 @@ library(here)
 renv::restore(lockfile = here::here( "renv/library_list.lock"))
 renv::snapshot()
 
-#----------------------------------------------------------#
-# Step 8: GitHub hook
-#----------------------------------------------------------#
-
-# Prevent commiting to the Main
-#usethis::use_git_hook(
-#hook = "pre-commit",
-#script = '#!/bin/sh
-#branch="$(git rev-parse --abbrev-ref HEAD)"
-#if [ "$branch" = "main" ]; then
-#echo "You cannot commit directly to main branch. Please make a new branch"
-#exit 1
-#fi'
-#)

@@ -13,14 +13,15 @@ source(here::here("R/00_Config_file.R"))
 # load species list 
 #---------------------------------------------#
 
+#species_list <- readxl::read_excel(
+#  file.path(data_storage_path,
+#   "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"))
+
 species_list <- readxl::read_excel(
   file.path(
     data_storage_path,
-    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"
-  )
-) |>
+    "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx")) |>
   select(-pct_in_HKH_cells,-total_area_km2,-hkh_area_km2,-pct_in_HKH_area,-protected_overlap_pct,-border,-transboundary)
-
 
 #---------------------------------------------#
 # metadata files 
@@ -30,30 +31,23 @@ species_list <- readxl::read_excel(
 species_pa <- readxl::read_excel(
   file.path(
     data_storage_path,
-    "Datasets/species_list/species_metadata/species_protected_area_overlap.xlsx"
-  )
-) 
+    "Datasets/species_list/species_metadata/species_protected_area_overlap.xlsx")) 
 
 
 # area size
 species_area <- readr::read_csv(file.path(
   data_storage_path,
-  "Datasets/species_list/species_metadata/hkh_mammals_area.csv"
-))
+  "Datasets/species_list/species_metadata/hkh_mammals_area.csv"))
 
 
 # border area overlap 
-species_border_overview <- readr::read_csv(file.path(
-  data_storage_path,
-  "Datasets/species_list/species_metadata/species_border_overview.csv"
-))
+species_border_overview <- readr::read_csv(file.path(data_storage_path,
+  "Datasets/species_list/species_metadata/species_border_overview.csv"))
 
 
 # tranboundary yes 
-species_transb <- readr::read_csv(file.path(
-  data_storage_path,
-  "Datasets/species_list/species_metadata/transboundary_true.csv"
-))
+species_transb <- readr::read_csv(file.path(data_storage_path,
+  "Datasets/species_list/species_metadata/transboundary_true.csv"))
 
 
 #---------------------------------------------#
@@ -80,9 +74,7 @@ species_area <- species_area |> distinct()
 species_border_overview <- species_border_overview |> distinct()
 species_transb <- species_transb |> distinct()
 
-species_list_joined <- species_list |>
-  left_join(
-    species_pa,
+species_list_joined <- species_list |> left_join(species_pa,
     by = "species",
     relationship = "many-to-one"
   ) |>
@@ -94,13 +86,10 @@ species_list_joined <- species_list |>
   left_join(
     species_border_overview,
     by = "species",
-    relationship = "many-to-one"
-  ) |>
-  left_join(
-    species_transb,
+    relationship = "many-to-one") |>
+  left_join(species_transb,
     by = "species",
-    relationship = "many-to-one"
-  ) |>
+    relationship = "many-to-one") |>
   mutate(transboundary = coalesce(transboundary, FALSE))
 
 stopifnot(nrow(species_list_joined) == nrow(species_list))

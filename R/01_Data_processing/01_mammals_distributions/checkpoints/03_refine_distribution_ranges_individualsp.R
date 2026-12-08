@@ -1,4 +1,9 @@
 
+
+#########
+
+# this is the script to refine distribution ranges by species elevational ranges - for individual species only
+
 library(terra)
 library(sf)
 library(stringr)
@@ -9,12 +14,13 @@ library(tibble)
 
 source(here::here("R/00_Config_file.R"))
 
-# Ensure your refinement functions are also loaded before running the loop
 
+# load dem
 dem <- terra::rast(
   "~/Desktop/Datasets/Mountains/DEM/DEM for Lotta/GMTED2010_30.tiff"
 )
 
+# species list
 species_list <- readxl::read_excel(
   file.path(
     data_storage_path,
@@ -23,6 +29,7 @@ species_list <- readxl::read_excel(
 ) |>
   rename(sciname = species)
 
+# mammals gpkg
 mammals_multi <- sf::st_read(
   file.path(
     data_storage_path,
@@ -31,53 +38,11 @@ mammals_multi <- sf::st_read(
 )
 
 #----------------------------------------------------------#
-# ♻ FOR ALL SPECIES -----
-#------------------------------------------------
-
-# Record empty geometries before excluding them
-species_empty_geometry <- mammals_multi |>
-  filter(sf::st_is_empty(geom)) |>
-  sf::st_drop_geometry() |>
-  distinct(sciname)
-
-mammals_multi <- mammals_multi |>
-  filter(!sf::st_is_empty(geom)) |>
-  sf::st_transform(crs = terra::crs(dem))
-
-# Species without usable polygons
-species_not_in_mammals_multi <- species_list |>
-  distinct(sciname) |>
-  filter(!sciname %in% mammals_multi$sciname)
-
-species_not_in_mammals_multi
-
-species_to_process <- species_list |>
-  filter(sciname %in% mammals_multi$sciname)
-
-# Run elevational refinement
-res <- run_all_species(
-  mammals_multi,
-  species_to_process,
-  dem,
-  data_storage_path
-)
-
-res$out_dir
-res$errors
-
-
-
-
-
-
-
-#----------------------------------------------------------#
 # ♻ FOR INDIVIDUAL SPECIES -----
 #------------------------------------------------
-#  rasterize species distribution  -----
 
-# mammals_multi: sf with columns sciname + MULTIPOLYGON
-# dem: SpatRaster (template grid)
+
+#  rasterize species distribution  -----
 
 target_sciname <- "Anourosorex squamipes"
 
@@ -119,7 +84,7 @@ if (!compareGeom(mammal_raster, dem_sci_crop, stopOnError = FALSE)) {
   dem_sci_crop <- resample(dem_sci_crop, mammal_raster, method = "bilinear")
 }
 
-# build elevation "outside" mask 
+# build elevation mask 
 outside <- is.na(dem_sci_crop) | dem_sci_crop < elev_min | dem_sci_crop > elev_max
 
 # zero-out presence where outside the elevation range 
