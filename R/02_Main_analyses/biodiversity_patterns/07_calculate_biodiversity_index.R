@@ -77,12 +77,12 @@ plot(geo_01)
 #---------------------------------------------#
 # equal-weights for each metric
 
-biodiv_importance <- (
-  thr_01 +
+biodiv_importance <- (thr_01 +
     geo_01 +
     hkh_01 +
     uniq_01) / 4
 
+plot(biodiv_importance)
 
 #-----------------------------------------------------------#
 # create tertiles high, medium, low biodiversity importance 
@@ -90,8 +90,7 @@ biodiv_importance <- (
 
 
 # check tertiles 
-quantile(
-  terra::values(biodiv_importance),
+quantile(terra::values(biodiv_importance),
   probs = c(0, 1/3, 2/3, 1),
   na.rm = TRUE)
 
@@ -115,46 +114,35 @@ writeRaster(
 )
 
 # save tertiles 
-writeRaster(
-  biodiv_class,
+writeRaster(biodiv_class,
   file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"),
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 
 #---------------------------------------------#
 # # save the scaled rasters 
 #---------------------------------------------#
-writeRaster(
-  geo_log_01,
+writeRaster(geo_log_01,
   file.path(data_storage_path, "Output/biodiv_dimensions/scaled_geo_log_01.tif"),
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 
-writeRaster(
-  geo_01,
+writeRaster(geo_01,
   file.path(data_storage_path, "Output/biodiv_dimensions/scaled_geo_01.tif"),
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 
 
-writeRaster(
-  elev_01,
+writeRaster(elev_01,
   file.path(data_storage_path, "Output/biodiv_dimensions/scaled_elev_01.tif"),
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 
 
-writeRaster(
-  hkh_01,
+writeRaster(hkh_01,
   file.path(data_storage_path, "Output/biodiv_dimensions/scaled_hkh_01.tif"),
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 
 writeRaster(
   uniq_01,
   file.path(data_storage_path, "Output/biodiv_dimensions/scaled_uniq_01.tif"),
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 
 writeRaster(
   thr_01,
@@ -167,9 +155,6 @@ writeRaster(
 # assess spatial autocorrelation betweenn the metrics
 #------------------------------------------------------#
 
-# 🔁🔁🔁 follow up on this 
-# !! 
-
 # Stack the four components of the composite
 metrics <- c(thr_01, geo_01, hkh_01, uniq_01)
 
@@ -180,7 +165,7 @@ names(metrics) <- c(
   "uniqueness"
 )
 
-# Sample cells to keep the analysis manageable
+# Sample cells 
 set.seed(123)
 
 metric_sample <- terra::spatSample(
@@ -194,10 +179,9 @@ metric_sample <- terra::spatSample(
 
 metric_names <- names(metrics)
 
-# Ensure all metrics have valid values
+# 
 metric_sample <- metric_sample[
-  complete.cases(metric_sample[, metric_names]),
-]
+  complete.cases(metric_sample[, metric_names]),]
 
 # Spearman correlations between metrics
 cor_metrics <- cor(
@@ -207,10 +191,9 @@ cor_metrics <- cor(
 
 round(cor_metrics, 2)
 
-# Visual inspection
+# 
 pairs(
   metric_sample[, metric_names],
   pch = ".",
-  upper.panel = NULL
-)
+  upper.panel = NULL)
 

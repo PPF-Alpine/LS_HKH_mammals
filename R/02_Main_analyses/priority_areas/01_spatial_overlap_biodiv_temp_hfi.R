@@ -4,6 +4,9 @@ library(ggplot2)
 
 source(here::here("R/00_Config_file.R"))
 
+# answers how tertile classes for different variables (biodiv, hfi, temp velocity ) overlap %
+
+
 #----------------------------------------------------------#
 # tertile rasters
 #----------------------------------------------------------#
@@ -13,23 +16,14 @@ source(here::here("R/00_Config_file.R"))
 biodiv_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"
-  )
-)
+    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"))
 
 hfi_tertiles <- rast(
-  file.path(
-    data_storage_path,
-    "Datasets/hfi/hfi_hkh_tertiles.tif"
-  )
-)
+  file.path(data_storage_path,"Datasets/hfi/hfi_hkh_tertiles.tif"))
 
 climate_tertiles <- rast(
-  file.path(
-    data_storage_path,
-    "Datasets/temp_velocity/velocity_temp_tertiles.tif"
-  )
-)
+  file.path(data_storage_path,
+    "Datasets/temp_velocity/velocity_temp_tertiles.tif"))
 
 #----------------------------------------------------------#
 # combine rasters
@@ -46,14 +40,12 @@ compareGeom(
 layers <- c(
   biodiv_tertiles,
   hfi_tertiles,
-  climate_tertiles
-)
+  climate_tertiles)
 
 names(layers) <- c(
   "biodiversity",
   "hfi",
-  "climate_velocity"
-)
+  "climate_velocity")
 
 #----------------------------------------------------------#
 # extract cells with data for all three variables
@@ -61,14 +53,12 @@ names(layers) <- c(
 
 class_df <- as.data.frame(
   layers,
-  na.rm = TRUE
-)
+  na.rm = TRUE)
 
 # Check that all values represent valid tertile classes
 stopifnot(
   nrow(class_df) > 0,
-  all(as.matrix(class_df) %in% 1:3)
-)
+  all(as.matrix(class_df) %in% 1:3))
 
 # All percentages below refer to this shared set of cells
 
@@ -83,29 +73,22 @@ combo_summary <- class_df |>
       ~ factor(
         .x,
         levels = c(1, 2, 3),
-        labels = c("Low", "Medium", "High")
-      )
-    )
-  ) |>
+        labels = c("Low", "Medium", "High")))) |>
   count(
     biodiversity,
     hfi,
     climate_velocity,
     name = "n_cells",
-    .drop = FALSE
-  ) |>
+    .drop = FALSE) |>
   mutate(
     pct_cells = 100 * n_cells / sum(n_cells),
     combination = paste0(
       "Biodiversity: ", biodiversity,
       " | HFI: ", hfi,
-      " | Temperature velocity: ", climate_velocity
-    ),
+      " | Temperature velocity: ", climate_velocity),
     combination = forcats::fct_reorder(
       combination,
-      pct_cells
-    )
-  )
+      pct_cells))
 
 #----------------------------------------------------------#
 #  overlap of tertile classes
@@ -155,9 +138,7 @@ high_biodiv_summary <- class_df |>
       hfi == 3 & climate_velocity == 3
     ),
     pct_high_both = 100 * mean(
-      hfi == 3 & climate_velocity == 3
-    )
-  )
+      hfi == 3 & climate_velocity == 3))
 
 print(high_biodiv_summary)
 
@@ -173,9 +154,7 @@ all_cells_summary <- class_df |>
       hfi == 3 & climate_velocity == 3
     ),
     pct_high_both = 100 * mean(
-      hfi == 3 & climate_velocity == 3
-    )
-  )
+      hfi == 3 & climate_velocity == 3))
 
 print(all_cells_summary)
 
@@ -196,8 +175,7 @@ all_three_high <- ifel(
   (biodiv_tertiles == 3) &
     (hfi_tertiles == 3) &
     (climate_tertiles == 3),
-  NA
-)
+  NA)
 
 names(all_three_high) <- "all_three_high"
 

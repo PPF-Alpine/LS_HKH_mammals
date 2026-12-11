@@ -32,8 +32,7 @@ total_average <- species_list_filt |>
 total_average
 
 #----------------------------------------------------------#
-# Globally threatened species:
-# average protected range
+# what is average protected range for globally threatened species
 #----------------------------------------------------------#
 
 globally_threatened <- species_list_filt |>
@@ -53,16 +52,13 @@ globally_threatened_summary
 
 
 #----------------------------------------------------------#
-# Small-ranged species:
-# bottom 30% by elevational range
-# average protected range
+# what is average protected range of bottom 30% sp by elevational range
 #----------------------------------------------------------#
 
 elev_30_threshold <- quantile(
   species_list_filt$elevational_range,
   probs = 0.30,
-  na.rm = TRUE
-)
+  na.rm = TRUE)
 
 small_ranged_30 <- species_list_filt |>
   filter(elevational_range <= elev_30_threshold)|>
@@ -82,9 +78,7 @@ small_ranged_30_summary <- small_ranged_30 |>
 small_ranged_30_summary
 
 #----------------------------------------------------------#
-# Small geogr ranged species:
-# bottom 30% by elevational range
-# average protected range
+# what is average protected range of bottom 30% sp by geo range
 #----------------------------------------------------------#
 
 geo_30_threshold <- quantile(
