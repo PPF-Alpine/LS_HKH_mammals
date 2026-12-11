@@ -43,4 +43,4 @@ This research has been developed for the PPF-Alpine project and is funded by the
 If you have any questions regarding the project, this repository or the publication, please do not hesitate to contact us! E-mail: lotta.schultz@outlook.com
 
 # Template
-This repo is based on a template for R projects and was developed by Ondrej Mottl, Suzette Flantua, Vivian Felde, Kuber Bhatta for the HOPE project
+This repo is based on a template for R projects, developed by Ondrej Mottl, Suzette Flantua, Vivian Felde, Kuber Bhatta for the HOPE project
