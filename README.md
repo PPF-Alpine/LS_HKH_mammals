@@ -3,40 +3,41 @@ General HOPE structure for R project
 Developed by HOPE team Ondrej Mottl, Suzette Flantua, Vivian Felde, Kuber Bhatta
 
 # General info
-This template is a recommended structure for R projects which consists of modular codes with individual functions and purposes. A Master R code sources follow-up "Run" codes sourcing individual folders. The Config file is the single file where all variables, packages, criteria are defined. Operations are singled out in folders and R-codes.
+This repo contains all R code used to process and analyse data for the outputs of the article "Biodiversity beyond borders: Patterns of mammal biodiversity and transboundary conservation priorities in the Hindu Kush Himalaya region" (Schultz et. al, under review). This work has been developed for the Past, Present and Future of Alpine Biomes Worldwide (PPF) project and the International Centre for Integrated Mountain Development (ICIMOD)!🏔
 
 
-
-# Default Main structure 
-## R - Outputs - Data
+# Main structure of this repo 
 ## R
 * R / 01_Data_processing: Folder for data sourcing, cleaning, filtering, organizing
-* R / 02_Supplementary_analyses: Folder for data exploratory analyses, code to create temporal outputs
-* R / 03_Main_analyses: Folder where main analyses of project/paper are done
-* R / Functions: Each single R code represents an R function. See HOPE convention for suggestions for function descriptions
+* R / 02_Main_analyses: Folder where main analyses of project/paper are done
+* R / 03_Figures_and_tables: Folder with code to reproduce all figures and tables shown in the manuscript and suppl
+* R / Functions: Scripts containing functions used throughout
 * 00_Config_file
-* 00_Master
-
-## Outputs
-### Data - Figures - Tables
-
-## Data
-### Input - Processed
 
 
+# Data availability
+To run the code download data folder from Zenodo and set your data storage path in the 00_Config_file to the downloaded data folder.
 
-# HOPE code convention
-Based on reviews of multiple sources of code conventions, HOPE designed a code convention where different recommendations are merged:
-https://docs.google.com/document/d/1MFYi-VLiBAMsFvaTd5Z9qkrXV8TxFzhXnzlkc1VjJ3g/edit?usp=sharing
-Examples are:
-* Each R code (with exception of the functions) comes with the same header with a short note on the aims of the specific .R
-* Use subheaders throughout the code
-* Comment consistently with good descriptions
+The raw data was obtained from the following sources:
 
+Mammal Distribution data
 
-# Setup
-* The template comes two branches namely the "main" branch and the dev (development) branch. At the start these will be exactly the same. We recommend that you make a "dev" (development) branch and that you branch off the "dev" branch with your follow up branches and merge them to your "dev" branch until you are completely ready to merge to the main branch and your repo is close to done.
-* Config file is the master file in terms of setting all criteria used throughout the repo, loading the required packages and saving all settings throughout the repo.
-* To run this project for the first time, run line 24 of Config file.
+Mammal Diversity Database (MDD; version 1.11; accessed June, 2025)
 
+Data citation: Mammal Diversity Database. (2023). Mammal Diversity Database (1.11) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.7830771
 
+Paper citation: Marsh, C. J., Sica, Y. V., Burgin, C. J., Dorman, W. A., Anderson, R. C., et al. (2022). Expert range maps of global mammal distributions harmonised to three taxonomic authorities. Journal of Biogeography, 49, 979–992. https://doi.org/10.1111/jbi.14330
+
+# Information on R/Folders
+## Data processing
+
+## Main analyses
+
+## Figures and tables
+Contains all code to reproduce figures shown in the manuscript and the supplements
+
+# Funding
+This research has been developed for the PPF-Alpine project and is funded by the Trond Mohn Stiftelse and University of Bergen, Norway.
+
+# Contact
+If you have any questions regarding the project, this repository or the publication, please do not hesitate to contact us! E-mail: lotta.schultz@outlook.com
