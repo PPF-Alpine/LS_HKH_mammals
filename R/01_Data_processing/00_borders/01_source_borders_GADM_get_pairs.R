@@ -149,6 +149,7 @@ pairwise_borders <- pairwise_borders |>
 
 x11()
 plot(pairwise_borders)
+
 #----------------------------------------------------------#
 # there is a gap between the china nepal border --> cleaning in ARCGIS PRO
 #----------------------------------------------------------#

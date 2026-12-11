@@ -1,4 +1,4 @@
-# fetch the shps for all species
+# get the shps for all species
 fetch_one <- function(sci) {
   message("Processing species: ", sci)
   tryCatch({
@@ -17,7 +17,8 @@ fetch_one <- function(sci) {
 
 
 
-# Safe union function that returns NA geometry if both attempts fail
+
+# returns NA geometry if fail
 safe_union <- function(g) {
   tryCatch(
     {

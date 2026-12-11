@@ -1,5 +1,4 @@
-#                         
-#
+
 #----------------------------------------------------------#
 
 # Load configuration file
@@ -22,24 +21,19 @@ iucn_key <-"6U8o8k6YEKh8TaGDeNonEezQQyu9vMYLUCyd"
 #----------------------------------------------------------#
 
 # load RL and HKH list
-df <- read.csv(paste0(data_storage_path,"RL_assessments/assessment_hkh_mammals_10062025_LS.csv"))
+df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
+  select(orig_checklist_name,accepted_name)
 
 
-df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))|>
-  janitor::clean_names()
-
-# there were species added (non gmba species) --> get iucn assessments for those, script compare_check_sp_list 
-df <- species_without_raster|>
-  rename(sciname=species)
 #----------------------------------------------------------#
 #        get the species names in format
 #----------------------------------------------------------#
 
 # get dataframe with genus and species
 spp <- df |>
-  select(sciname) |>
+  select(species) |>
   # Separate into genus and species by space
-  separate(sciname, into = c("genus", "species"), sep = " ", remove = FALSE)|>
+  separate(species, into = c("genus", "species"), sep = " ", remove = FALSE)|>
   distinct()
 
 
@@ -55,9 +49,34 @@ spp <- spp|>
 # Apply across all species
 assessment_threats_complete <- pmap_dfr(spp[, c("genus", "species")], get_and_clean_iucn_full)
 
+### use this one to check for synyms
+spp <- df |>
+  dplyr::transmute(
+    orig_checklist_name = stringr::str_squish(orig_checklist_name),
+    accepted_name = stringr::str_squish(accepted_name)
+  ) |>
+  dplyr::filter(!is.na(orig_checklist_name), orig_checklist_name != "") |>
+  dplyr::distinct()
+
+assessment_threats_complete <- purrr::pmap_dfr(
+  spp,
+  get_and_clean_iucn_full
+)
+
+assessment_threats_complete |>
+  dplyr::count(iucn_matched_on)
+
+#----------------------------------------------------------#
+#  clean and check duplicates 
+#----------------------------------------------------------#
+
+assessment_threats_complete|>
+ distinct(sciname)|>
+  count()
 
 #----------------------------------------------------------#
 #   save
 #----------------------------------------------------------#
 
-write.csv(assessment_threats_complete,paste0(data_storage_path,"Datasets/RL_assessments/global_assessment_HKH_mammals_missing_sp.csv"))
+writexl::write_xlsx(assessment_threats_complete,
+  file.path(data_storage_path, "Datasets/species_list/species_metadata/global_assessment_HKH_mammals.xlsx"))

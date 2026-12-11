@@ -10,15 +10,6 @@ library(dplyr)
 library(purrr)
 #install.packages("withr")
 
-if (!require(remotes)) install.packages("remotes")
-install.packages("wdpar", repos = "https://cran.rstudio.com/")
-
-temp_lib <- "C:/Users/losch5089/Rlibs"
-
-dir.create(temp_lib, recursive = TRUE, showWarnings = FALSE)
-remotes::install_github("prioritizr/prepr", lib = temp_lib)
-
-library(prepr, lib.loc = temp_lib)
 
 
 # Load configuration file

@@ -17,7 +17,7 @@ split_line_100km <- function(line, segment_length = 100000, crs = st_crs(borders
   
   segs <- segs[!sapply(segs, is.null)]
   
-  # make sure each segment is its own feature row
+  # 
   segs_sf <- do.call(rbind, lapply(seq_along(segs), function(i) {
     st_sf(seg_part = i, geometry = segs[[i]])
   }))

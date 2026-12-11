@@ -121,7 +121,7 @@ t_comm
 #---------------------------------------------#
 # remove empty cells
 #---------------------------------------------#
-## ⁉️⁉️⁉️remove enpty cells or no
+
 richness <- Matrix::rowSums(comm_sparse)
 keep <- richness > 0
 

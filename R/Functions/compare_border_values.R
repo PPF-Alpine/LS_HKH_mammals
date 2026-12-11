@@ -1,25 +1,25 @@
 compare_border_values <- function(r, border_v, metric_name) {
   
-  # project border polygon to raster CRS
+  # project border polygon to correct CRS
   border_v_proj <- terra::project(
     border_v,
     terra::crs(r)
   )
   
-  # raster indicating border cells
+  # raster with border cells
   border_r <- terra::rasterize(
     border_v_proj,
     r,
     field = 1
   )
   
-  # values inside border
+  #  inside border
   r_border <- terra::mask(
     r,
     border_r
   )
   
-  # values outside border
+  #  outside border
   r_nonborder <- terra::mask(
     r,
     border_r,

@@ -15,7 +15,7 @@ source(here::here("R/00_Config_file.R"))
 # geographical range restriction 
 # HKH endemism 
 
-# rescale each metric from 0-1 and assign equal weight in composite biodiversity importance
+# rescale each metric from 0-1 and assign equal weight in composite biodiversity 
 
 # species_richness_total<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
 elev_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
@@ -81,81 +81,26 @@ biodiv_importance <- (
   thr_01 +
     geo_01 +
     hkh_01 +
-    uniq_01
-) / 4
+    uniq_01) / 4
 
-#---------------------------------------------------#
-# assess spatial autocorrelation betweenn the metrics
-#------------------------------------------------------#
-
-# 🔁🔁🔁 follow up on this 
-# !! 
-
-# Stack the four components of the composite
-metrics <- c(thr_01, geo_01, hkh_01, uniq_01)
-
-names(metrics) <- c(
-  "threatened_richness",
-  "geo_restriction",
-  "HKH_restriction",
-  "uniqueness"
-)
-
-# Sample cells to keep the analysis manageable
-set.seed(123)
-
-metric_sample <- terra::spatSample(
-  metrics,
-  size = 5000,
-  method = "random",
-  na.rm = TRUE,
-  xy = TRUE,
-  as.df = TRUE
-)
-
-metric_names <- names(metrics)
-
-# Ensure all metrics have valid values
-metric_sample <- metric_sample[
-  complete.cases(metric_sample[, metric_names]),
-]
-
-# Spearman correlations between metrics
-cor_metrics <- cor(
-  metric_sample[, metric_names],
-  method = "spearman"
-)
-
-round(cor_metrics, 2)
-
-# Visual inspection
-pairs(
-  metric_sample[, metric_names],
-  pch = ".",
-  upper.panel = NULL
-)
 
 #-----------------------------------------------------------#
 # create tertiles high, medium, low biodiversity importance 
 #------------------------------------------------------------#
 
-# skewed (depending on the distribution)? transformation to even the data distribution before splitting into tertiles ?
-# not needed
-# reasoning 
 
 # check tertiles 
 quantile(
   terra::values(biodiv_importance),
   probs = c(0, 1/3, 2/3, 1),
-  na.rm = TRUE
-)
+  na.rm = TRUE)
 
 biodiv_class  <- classify_raster_3(biodiv_importance)
 
 plot(biodiv_class)
 
 #---------------------------------------------#
-# save biodiversity importance map
+# save biodiversity index map
 #---------------------------------------------#
 # keep outside HKH as NA
 biodiv_importance <- mask(biodiv_importance, HKH_only)
@@ -216,3 +161,56 @@ writeRaster(
   file.path(data_storage_path, "Output/biodiv_dimensions/scaled_thr_01.tif"),
   overwrite = TRUE
 )
+
+
+#---------------------------------------------------#
+# assess spatial autocorrelation betweenn the metrics
+#------------------------------------------------------#
+
+# 🔁🔁🔁 follow up on this 
+# !! 
+
+# Stack the four components of the composite
+metrics <- c(thr_01, geo_01, hkh_01, uniq_01)
+
+names(metrics) <- c(
+  "threatened_richness",
+  "geo_restriction",
+  "HKH_restriction",
+  "uniqueness"
+)
+
+# Sample cells to keep the analysis manageable
+set.seed(123)
+
+metric_sample <- terra::spatSample(
+  metrics,
+  size = 5000,
+  method = "random",
+  na.rm = TRUE,
+  xy = TRUE,
+  as.df = TRUE
+)
+
+metric_names <- names(metrics)
+
+# Ensure all metrics have valid values
+metric_sample <- metric_sample[
+  complete.cases(metric_sample[, metric_names]),
+]
+
+# Spearman correlations between metrics
+cor_metrics <- cor(
+  metric_sample[, metric_names],
+  method = "spearman"
+)
+
+round(cor_metrics, 2)
+
+# Visual inspection
+pairs(
+  metric_sample[, metric_names],
+  pch = ".",
+  upper.panel = NULL
+)
+

@@ -1,6 +1,6 @@
-#---------------------------------------------#
-# create side-specific buffers
-#---------------------------------------------#
+
+# create buffers for each side of border
+
 
 make_border_sides_pair <- function(border_row, countries_hkh, border_buffer) {
   

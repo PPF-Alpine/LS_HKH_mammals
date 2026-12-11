@@ -44,7 +44,7 @@ calculate_species_richness <- function(files_subset, template) {
 # NEW FUNCTION
 calculate_species_richness <- function(files_subset, template) {
   
-  # Zero inside HKH; NA outside
+  # 0 inside HKH; NA outside
   richness <- terra::ifel(is.na(template), NA, 0)
   
   for (i in seq_along(files_subset)) {
@@ -60,12 +60,12 @@ calculate_species_richness <- function(files_subset, template) {
       stop("Expected one raster layer: ", files_subset[i])
     }
     
-    # Reproject if the CRS differs
+    # 
     if (!terra::same.crs(r, template)) {
       
       r <- terra::project(r, template, method = "near")
       
-      # Otherwise align resolution, extent and cell positions
+      #  align resolution extent 
     } else if (!terra::compareGeom(
       r, template, stopOnError = FALSE
     )) {

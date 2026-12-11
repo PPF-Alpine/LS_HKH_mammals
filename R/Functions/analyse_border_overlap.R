@@ -1,7 +1,3 @@
-#----------------------------------------------------------#
-# Calculate presence and overlap for one species
-#----------------------------------------------------------#
-
 analyse_border_overlap <- function(fp, sci) {
   
   message("Processing: ", sci)

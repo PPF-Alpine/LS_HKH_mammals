@@ -119,21 +119,21 @@ plot(border_buffer_10$geometry)
 segment_buffers_10 <- st_buffer(
   border_segments,
   dist = 10000,
-  endCapStyle = "FLAT"  # controls end of border buffers
+  endCapStyle = "FLAT"  # controls ends of border buffers
 )
 
 # 25 km 
 segment_buffers_25 <- st_buffer(
   border_segments,
   dist = 25000,
-  endCapStyle = "FLAT"  # controls end of border buffers
+  endCapStyle = "FLAT"  
 )
 
 # 50 km 
 segment_buffers_50 <- st_buffer(
   border_segments,
   dist = 50000,
-  endCapStyle = "FLAT"  # controls end of border buffers
+  endCapStyle = "FLAT"  
 )
 
 #----------------------------------------------------------#

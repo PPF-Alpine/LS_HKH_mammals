@@ -3,7 +3,7 @@
 #------------------------------------------------
 
 # -------------------------
-# 0) Utilities
+# pre
 # -------------------------
 safe_name <- function(x) stringr::str_replace_all(x, "[^A-Za-z0-9_]+", "_")
 
@@ -14,7 +14,7 @@ build_outdir <- function(data_storage_path) {
 }
 
 # -------------------------
-# 1) Get species geometry
+# get species geometry
 # -------------------------
 get_species_geom <- function(mammals_multi, sciname) {
   m <- mammals_multi %>% filter(sciname == !!sciname)
@@ -23,14 +23,14 @@ get_species_geom <- function(mammals_multi, sciname) {
 }
 
 # -------------------------
-# 2) Crop DEM to species extent
+# Crop DEM to species extent
 # -------------------------
 crop_dem_to_species <- function(dem, species_geom) {
   terra::crop(dem, species_geom)
 }
 
 # -------------------------
-# 3) Rasterize species polygon to presence/absence (1/0)
+# rasterize species polygon to presence/absence (1/0)
 # -------------------------
 rasterize_species <- function(species_geom, dem_crop) {
   species_geom$val <- 1
@@ -41,7 +41,7 @@ rasterize_species <- function(species_geom, dem_crop) {
 }
 
 # -------------------------
-# 4) Get species elevation limits
+# get species elevation limits
 # -------------------------
 get_elev_limits <- function(species_list, sciname) {
   row <- species_list %>%
@@ -78,7 +78,7 @@ get_elev_limits <- function(species_list, sci) {
   lims
 }
 # -------------------------
-# 5) Align rasters (project/resample dem_crop to presence grid if needed)
+# align rasters (project/resample dem_crop to presence grid if needed)
 # -------------------------
 align_dem_to_reference <- function(dem_crop, ref_raster) {
   if (!terra::compareGeom(ref_raster, dem_crop, stopOnError = FALSE)) {
@@ -91,7 +91,7 @@ align_dem_to_reference <- function(dem_crop, ref_raster) {
 }
 
 # -------------------------
-# 6) Apply elevation mask to presence raster
+# elevation mask to presence raster
 # -------------------------
 apply_elevation_mask <- function(presence_raster, dem_crop, elev_min, elev_max) {
   outside <- is.na(dem_crop) | dem_crop < elev_min | dem_crop > elev_max
@@ -101,7 +101,7 @@ apply_elevation_mask <- function(presence_raster, dem_crop, elev_min, elev_max) 
 }
 
 # -------------------------
-# 7) Save output raster
+# save output raster
 # -------------------------
 save_species_raster <- function(r, out_dir, sciname) {
   fp <- file.path(out_dir, paste0(safe_name(sciname), "_elev_masked.tif"))
@@ -110,7 +110,7 @@ save_species_raster <- function(r, out_dir, sciname) {
 }
 
 # -------------------------
-# Driver: one species end-to-end
+# one species
 # -------------------------
 process_species <- function(sciname, mammals_multi, species_list, dem, out_dir) {
   message("Processing: ", sciname)
@@ -127,7 +127,7 @@ process_species <- function(sciname, mammals_multi, species_list, dem, out_dir) 
 }
 
 # -------------------------
-# Batch runner (with error log)
+# run all 
 # -------------------------
 run_all_species <- function(mammals_multi, species_list, dem, data_storage_path) {
   out_dir   <- build_outdir(data_storage_path)
