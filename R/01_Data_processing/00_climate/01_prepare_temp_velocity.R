@@ -58,8 +58,6 @@ annual_temp_ssp85 <- crop(annual_temp_ssp85, crop_extent)
 # temp velocity = temporal temperature change / spatial temperature gradient
 #
 # --> (°C / year) / (°C / km) = km / year
-
-
 #----------------------------------------------------------#
 #  Calculate temperature change from current to future
 #----------------------------------------------------------#
@@ -237,13 +235,10 @@ writeRaster(
 
 writeRaster(
   clim_velocity_temp_res,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_res.tif",
-  overwrite = TRUE
-)
+  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_res.tif",overwrite = TRUE)
 
 writeRaster(
   velocity_temp_class,
   "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/velocity_temp_tertiles.tif",
-  overwrite = TRUE
-)
+  overwrite = TRUE)
 

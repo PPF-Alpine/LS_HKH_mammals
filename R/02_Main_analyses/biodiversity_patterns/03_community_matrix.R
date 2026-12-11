@@ -18,10 +18,10 @@ template <- rast(
   file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
 )
 
-# exclude NA cells 
+# get grid information with coordinates at center of each cell
 valid_cells <- !is.na(terra::values(template, mat = FALSE))
 cell_ids <- which(valid_cells)
-# get coordinates (center) for each cell
+# 
 grid_info <- tibble::tibble(
   cell = cell_ids,
   x = terra::xyFromCell(template, cell_ids)[, 1],
@@ -41,6 +41,7 @@ species_list <- readxl::read_excel(
 #---------------------------------------------#
 
 # list raster files which have previously been aligned to HKH
+
 files <- list.files(
   file.path(data_storage_path, "Datasets/species_list/rasterfiles_HKH_aligned"),
   pattern = "\\.tif$",
@@ -53,8 +54,7 @@ raster_files <- tibble(
   sciname = basename(files) |>
     tools::file_path_sans_ext() |>
     str_extract("^[^_]+_[^_]+") |>
-    str_replace_all("_", " ")
-) |>
+    str_replace_all("_", " ")) |>
   filter(sciname %in% species_list$species) |>
   distinct(sciname, .keep_all = TRUE)
 
@@ -89,6 +89,8 @@ colnames(comm_sparse) <- species_names
 #---------------------------------------------#
 # Fill matrix
 #---------------------------------------------#
+
+# this takes some time.. 
 
 t_comm <- system.time({
   
@@ -147,15 +149,9 @@ out_matrix_dir <- file.path(
   "Output/community_matrix"
 )
 
-dir.create(out_matrix_dir, recursive = TRUE, showWarnings = FALSE)
 
-saveRDS(
-  comm_sparse,
-  file.path(out_matrix_dir, "comm_sparse_HKH_new.rds")
-)
+saveRDS(comm_sparse,file.path(out_matrix_dir, "comm_sparse_HKH_new.rds"))
 
 saveRDS(
   grid_info_final,
-  file.path(out_matrix_dir, "grid_info_HKH_new.rds")
-
-)
+  file.path(out_matrix_dir, "grid_info_HKH_new.rds"))

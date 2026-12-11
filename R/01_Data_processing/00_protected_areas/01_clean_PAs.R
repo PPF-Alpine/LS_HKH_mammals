@@ -86,11 +86,17 @@ pa_merge |>
 pa_merge|>
   distinct(DESIG_ENG)|>
   print(n=35)
+
+#----------------------------------------------------------#
+# CLEANING OF INDIA and CHINA dataset was done manually in ARCGIS PRO
+#----------------------------------------------------------#
+
+
 #----------------------------------------------------------#
 # add columns for transboundary PA --
 #----------------------------------------------------------#
 pa_merge <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp")|>
+  paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp"))|>
   select(-transb,-country,-iso_a3)
 
 pa_merge <- pa_merge |>
@@ -103,8 +109,8 @@ border_segments <- sf::st_read(
 )
 plot(border_segments)
 
-# Projected CRS: WGS 84 / Equal Earth Greenwich
-border_segments <- st_transform(border_segments, 8857) # Equal Earth, meters
+#  Equal Earth Greenwich
+border_segments <- st_transform(border_segments, 8857) 
 
 # create 10 km buffer
 segment_buffers <- st_buffer(border_segments, dist = 10000)
@@ -185,17 +191,10 @@ pa_merge_tr_country |>
   count(country, sort = TRUE)
 
 #----------------------------------------------------------#
-# remove overlapping ones with CHN dataset 
-#----------------------------------------------------------#
-
-# still to do 
-
-
-#----------------------------------------------------------#
 # save as shp 
 #----------------------------------------------------------#
 
 sf::st_write(pa_merge_tr_country,
-             "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp",append=FALSE)
+             paste0(data_storage_path, "Datasets/protected_areas/HKH_wdpa_clean_IND_CHN_FINAL.shp",append=FALSE))
 
 

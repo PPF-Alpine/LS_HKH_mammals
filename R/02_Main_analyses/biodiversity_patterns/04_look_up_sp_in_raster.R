@@ -9,7 +9,6 @@ comm_sparse <- readRDS(file.path(out_matrix_dir, "comm_sparse_HKH_new.rds"))
 grid_info_final <- readRDS(file.path(out_matrix_dir, "grid_info_HKH_new.rds"))
 
 template <- rast(file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif"))
-plot(template)
 
 # create raster where values cell IDs
 cell_id_raster <- template
@@ -24,6 +23,8 @@ writeRaster(
 )
 
 
+# look up species communites with cell id or coordinates
+get_species_by_cell_id(4784673)
 
 
-get_species_by_cell_id(8074186)
+get_species_by_xy(88.09,27.35)
