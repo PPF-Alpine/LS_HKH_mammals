@@ -136,12 +136,6 @@ species_pairs <- species_list |>
   )
 
 # National assessments per species and country
-
-# DD counts as an assessment.
-# Missing values and NE do not count as an assessment.
-
-# 🔁🔁 there are 6 species with conflicting national assessments resolve this 
-
 national_assessments <- species_list |>
   transmute(
     species,
@@ -164,18 +158,13 @@ national_assessments <- species_list |>
       !is.na(year) & year == max(year, na.rm = TRUE)
     }
   ) |>
-  # FALSE comes before TRUE: non-DD categories first
+  # 
   arrange(category == "DD", .by_group = TRUE) |>
   slice_head(n = 1) |>
   ungroup() |>
   select(species, country, category)
 
 
-assessment_conflicts <- national_assessments |>
-  count(species, country) |>
-  filter(n > 1)
-
-assessment_conflicts
 
 
 # assessment from each side of the border

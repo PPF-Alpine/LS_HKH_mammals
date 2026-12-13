@@ -170,10 +170,8 @@ test_sample |>
 #----------------------------------------------------------#
 # Wilcoxon tests and effect sizes
 #----------------------------------------------------------#
-# Two-sided independent-sample tests.
-# coin supplies the standardised Z statistic used for r.
-# Requires the coin package.
 
+# not in main text anymore (border vs non border comparison)
 test_results <- test_sample |>
   group_by(variable) |>
   group_modify(~ {

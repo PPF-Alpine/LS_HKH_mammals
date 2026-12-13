@@ -13,11 +13,8 @@ source(here::here("R/00_Config_file.R"))
 #---------------------------------------------#
 
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_updated.xlsx")
-) |>
-  filter(status_summary_global=="threatened")
-
-unique(species_list$status_code_national)
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")) |>
+  filter(status_summary_national=="threatened")
 
 target_species <- unique(species_list$species)
 target_keys <- str_replace_all(target_species, " ", "_")
@@ -54,7 +51,7 @@ plot(species_richness_hkh)
 # save richness file 
 #---------------------------------------------#
 
-writeRaster(species_richness_hkh,file.path(data_storage_path, "Output/biodiv_dimensions/global_threathened_species_richness.tif"))
+writeRaster(species_richness_hkh,file.path(data_storage_path, "Output/biodiv_dimensions/national_threathened_species_richness.tif"))
 
 global(species_richness_hkh, "max", na.rm = TRUE)
 global(species_richness_hkh, "mean", na.rm = TRUE)

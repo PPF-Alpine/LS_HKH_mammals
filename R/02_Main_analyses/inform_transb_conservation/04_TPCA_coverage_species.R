@@ -2,12 +2,11 @@
 source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
-# 0. load files  -----
+# load files  -----
 #----------------------------------------------------------#
 
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")
-)
+  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))
 
 
 
@@ -26,8 +25,7 @@ total_average <- species_list_filt |>
     mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
     median_protected_range = median(protected_overlap_pct, na.rm = TRUE),
     min_protected_range = min(protected_overlap_pct, na.rm = TRUE),
-    max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
-  )
+    max_protected_range = max(protected_overlap_pct, na.rm = TRUE))
 
 total_average
 
@@ -46,8 +44,7 @@ globally_threatened_summary <- globally_threatened |>
     mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
     median_protected_range = median(protected_overlap_pct, na.rm = TRUE),
     min_protected_range = min(protected_overlap_pct, na.rm = TRUE),
-    max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
-  )
+    max_protected_range = max(protected_overlap_pct, na.rm = TRUE))
 
 globally_threatened_summary
 
@@ -61,8 +58,7 @@ globally_threatened_summary
 elev_30_threshold <- quantile(
   species_list_filt$elevational_range,
   probs = 0.30,
-  na.rm = TRUE
-)
+  na.rm = TRUE)
 
 small_ranged_30 <- species_list_filt |>
   filter(elevational_range <= elev_30_threshold)|>
@@ -105,8 +101,7 @@ small_g_ranged_30_summary <- small_g_ranged_30 |>
     mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
     median_protected_range = median(protected_overlap_pct, na.rm = TRUE),
     min_protected_range = min(protected_overlap_pct, na.rm = TRUE),
-    max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
-  )
+    max_protected_range = max(protected_overlap_pct, na.rm = TRUE))
 
 small_g_ranged_30_summary
 #----------------------------------------------------------#
@@ -125,8 +120,7 @@ hkh_only_summary <- hkh_only |>
     mean_protected_range = mean(protected_overlap_pct, na.rm = TRUE),
     median_protected_range = median(protected_overlap_pct, na.rm = TRUE),
     min_protected_range = min(protected_overlap_pct, na.rm = TRUE),
-    max_protected_range = max(protected_overlap_pct, na.rm = TRUE)
-  )
+    max_protected_range = max(protected_overlap_pct, na.rm = TRUE))
 
 hkh_only_summary
 
@@ -149,8 +143,7 @@ transb_summary <- transb |>
       100 * n_less_than_10pct / n_species_with_data,
     
     median_protected_range = median(protected_overlap_pct),
-    mean_protected_range = mean(protected_overlap_pct)
-  )
+    mean_protected_range = mean(protected_overlap_pct))
 
 transb_summary
 

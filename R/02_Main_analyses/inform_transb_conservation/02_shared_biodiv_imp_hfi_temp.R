@@ -1,4 +1,10 @@
 library(sf)
+
+
+source(here::here("R/00_Config_file.R"))
+
+# get overview which are the border regions with high/medium/low hfi, biodiv, clim velocity
+
 #----------------------------------------------------------#
 # load rasters 
 #----------------------------------------------------------#

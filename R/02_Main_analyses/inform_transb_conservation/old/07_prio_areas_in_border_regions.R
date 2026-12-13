@@ -13,15 +13,13 @@ species_list <- readxl::read_excel(
 
 
 # Read HKH boundary
-hkh_shape <- st_read(
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
+hkh_shape <- st_read("~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
 
 
 # load tertile rasters 
 biodiv_tertiles <- rast(
   file.path(
-    data_storage_path,
-    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"))
+    data_storage_path,"Output/biodiv_dimensions/biodiv_importance_tertiles.tif"))
 
 hfi_tertiles <- rast(
   file.path(
@@ -38,14 +36,12 @@ compareGeom(
   biodiv_tertiles,
   hfi_tertiles,
   climate_tertiles,
-  stopOnError = TRUE
-)
+  stopOnError = TRUE)
 
 layers <- c(
   biodiv_tertiles,
   hfi_tertiles,
-  climate_tertiles
-)
+  climate_tertiles)
 
 names(layers) <- c(
   "biodiversity",
@@ -59,16 +55,16 @@ border_buffers <- st_read(
     data_storage_path,
     "Datasets/GADM/segment_buffers_10_GADM.shp"),quiet = TRUE)
 
-#==========================================================#
+#------------------------------------------------#
 # extract prio areas within border buffers (raster)
-#==========================================================#
+#------------------------------------#
 
 # Match the buffer CRS to the raster CRS
 border_buffers_raster <- border_buffers |>
   st_transform(terra::crs(layers)) |>
   terra::vect()
 
-# Keep cells whose centres fall inside a border buffer
+# Keep cells ewith centres fall inside a border buffer
 border_tertiles <- terra::crop(
   layers,
   border_buffers_raster,
@@ -76,7 +72,7 @@ border_tertiles <- terra::crop(
   touches = FALSE
 )
 
-# Access individual layers
+#  individual layers
 border_tertiles$biodiversity
 border_tertiles$hfi
 border_tertiles$clim_velocity
@@ -105,5 +101,4 @@ border_tertiles_map <- terra::crop(
 plot(border_tertiles_map)
 terra::writeRaster(
   border_tertiles_map,
-  file.path(data_storage_path, "Output/synthesis/border_tertiles_map_buffer.tif")
-)
+  file.path(data_storage_path, "Output/synthesis/border_tertiles_map_buffer.tif"))

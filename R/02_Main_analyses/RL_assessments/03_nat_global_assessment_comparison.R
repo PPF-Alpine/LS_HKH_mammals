@@ -1,6 +1,7 @@
 # Summarise global and national Red List assessments for HKH mammals.
 # Compare national categories with global categories and among countries.
 
+# 🔁🔁🔁🔁🔁🔁 @ Lotta check all numbers are correct in tables and ms
 #----------------------------------------------------------#
 # set up---
 #----------------------------------------------------------#
@@ -18,8 +19,7 @@ species_list <- readxl::read_excel(
   file.path(
     data_storage_path,
     "Datasets/species_list/HKH_mammal_list",
-    "species_list_HKH_mammals_ANALYSES.xlsx"
-  )
+    "species_list_HKH_mammals_ANALYSES.xlsx")
 ) |>
   select(
     species,
@@ -31,7 +31,7 @@ species_list <- readxl::read_excel(
     status_summary_global,
     year_assessed_global
   ) |>
-  # Clean text columns only, preserving numeric assessment years.
+  # 
   mutate(
     across(
       where(is.character),
@@ -42,9 +42,7 @@ species_list <- readxl::read_excel(
     ),
     across(
       c(status_code_national, status_code_global),
-      str_to_upper
-    )
-  )
+      str_to_upper))
 
 #----------------------------------------------------------#
 # Assessment coverage and status summaries ----
@@ -58,9 +56,7 @@ global_status_summary <- species_list |>
   distinct(species, status_summary_global) |>
   mutate(
     status_summary_global = coalesce(
-      status_summary_global, "not assessed"
-    )
-  ) |>
+      status_summary_global, "not assessed")) |>
   count(status_summary_global, name = "n_species")
 
 global_status_summary
@@ -150,9 +146,7 @@ rl_comp <- rl_full |>
       rl_national_num < rl_global_num ~ "Downgraded nationally",
       rl_national_num == rl_global_num ~ "Same category",
       
-      TRUE ~ "Not comparable"
-    )
-  )
+      TRUE ~ "Not comparable"))
 
 # Proportions exclude categories outside the comparison scheme.
 national_global_summary <- rl_comp |>
@@ -169,8 +163,7 @@ national_global_summary
 national_assessments <- species_list |>
   filter(
     !is.na(status_code_national),
-    !is.na(country_nat_ass)
-  ) |>
+    !is.na(country_nat_ass)) |>
   distinct(species, country_nat_ass, status_code_national) |>
   arrange(species, country_nat_ass, status_code_national)
 
@@ -187,25 +180,18 @@ species_category_comparison <- national_assessments |>
     categories = paste(
       sort(unique(status_code_national)),
       collapse = "; "
-    ),
-    country_category = paste(
+    ),country_category = paste(
       country_nat_ass,
       status_code_national,
       sep = ": ",
-      collapse = "; "
-    ),
-    
-    differently_assessed = n_categories > 1,
-    .groups = "drop"
-  )
+      collapse = "; "),differently_assessed = n_categories > 1,
+    .groups = "drop")
 
 # Inspect species with different categories across assessed countries.
 species_different_categories <- species_category_comparison |>
   filter(
     n_countries_assessed >= 2,
-    differently_assessed
-  ) |>
-  arrange(desc(n_categories), species)
+    differently_assessed) |> arrange(desc(n_categories), species)
 
 species_different_categories
 
@@ -219,8 +205,7 @@ comparison_summary <- species_category_comparison |>
       n_species_compared > 0,
       100 * n_differently_assessed / n_species_compared,
       NA_real_
-    )
-  )
+    ))
 
 comparison_summary
 
@@ -229,14 +214,11 @@ summary_all_assessed <- species_category_comparison |>
   summarise(
     n_species_with_assessment = n(),
     n_differently_assessed = sum(
-      n_countries_assessed >= 2 & differently_assessed
-    ),
+      n_countries_assessed >= 2 & differently_assessed),
     pct_of_all_assessed = if_else(
       n_species_with_assessment > 0,
       100 * n_differently_assessed / n_species_with_assessment,
-      NA_real_
-    )
-  )
+      NA_real_))
 
 summary_all_assessed
 

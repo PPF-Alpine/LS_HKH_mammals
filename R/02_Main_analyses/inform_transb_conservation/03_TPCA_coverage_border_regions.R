@@ -11,58 +11,41 @@ source(here::here("R/00_Config_file_HKH.R"))
 pa <- st_read(
   file.path(
     data_storage_path,
-    "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp"
-  ),
-  quiet = TRUE
+    "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp"),quiet = TRUE
 )
 
 hkh_boundary <- st_read(
   file.path(
     data_storage_path,
-    "Datasets/HKH_boundary/HKH_boundary.shp"
-  ),
+    "Datasets/HKH_boundary/HKH_boundary.shp"),
   quiet = TRUE
 )
 
 border_buffers <- st_read(
   file.path(
     data_storage_path,
-    "Datasets/GADM/segment_buffers_10_GADM.shp"
-  ),
-  quiet = TRUE
-)
+    "Datasets/GADM/segment_buffers_10_GADM.shp"),
+  quiet = TRUE)
 
 biodiv_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"
-  )
-)
+    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"))
 
 hfi_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Datasets/hfi/hfi_hkh_tertiles.tif"
-  )
-)
+    "Datasets/hfi/hfi_hkh_tertiles.tif"))
 
 climate_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Datasets/temp_velocity/velocity_temp_tertiles.tif"
-  )
-)
+    "Datasets/temp_velocity/velocity_temp_tertiles.tif"))
 
-stopifnot(
-  "pa_id" %in% names(pa),
-  "transb" %in% names(pa),
-  !anyNA(pa$pa_id)
-)
 
 #----------------------------------------------------------#
-# Prepare polygons
+# Prepare prot area polygons
 #----------------------------------------------------------#
-# Equal-area projection for area calculations
 
 pa <- pa |>
   st_transform(6933) |>
@@ -77,14 +60,14 @@ hkh_shape <- hkh_boundary |>
   st_make_valid() |>
   st_union()
 
-# Dissolve overlapping buffers and clip to HKH
+#  clip to HKH
 border_shape <- border_buffers |>
   st_transform(6933) |>
   st_make_valid() |>
   st_union() |>
   st_intersection(hkh_shape)
 
-# Clip PCAs to HKH and retain polygons with positive area
+# 
 pa_hkh <- st_intersection(pa, hkh_shape) |>
   st_collection_extract("POLYGON", warn = FALSE)
 
@@ -92,21 +75,18 @@ pa_hkh <- pa_hkh[
   !st_is_empty(pa_hkh) & as.numeric(st_area(pa_hkh)) > 0,
 ]
 
-tpca_hkh <- pa_hkh |>
-  filter(is_tpca %in% TRUE)
+tpca_hkh <- pa_hkh |>filter(is_tpca %in% TRUE)
 
 #----------------------------------------------------------#
 # Number of PCAs in HKH and border regions
 #----------------------------------------------------------#
 
-# Interior overlap excludes sites that only touch the buffer
+# excludes sites that only touch the buffer
 pa_in_border <- lengths(
-  st_relate(pa_hkh, border_shape, pattern = "T********")
-) > 0
+  st_relate(pa_hkh, border_shape, pattern = "T********")) > 0
 
 tpca_in_border <- lengths(
-  st_relate(tpca_hkh, border_shape, pattern = "T********")
-) > 0
+  st_relate(tpca_hkh, border_shape, pattern = "T********")) > 0
 
 pa_counts <- tibble(
   designation = c("All PCAs", "Transboundary PCAs"),
@@ -123,8 +103,7 @@ pa_counts <- tibble(
 ) |>
   mutate(
     pct_sites_in_border_regions =
-      100 * n_in_border_regions / na_if(n_in_HKH, 0)
-  )
+      100 * n_in_border_regions / na_if(n_in_HKH, 0))
 
 pa_counts
 
@@ -160,9 +139,7 @@ area_coverage <- tibble(
     sum(as.numeric(st_area(pa_union))) / 1e6,
     sum(as.numeric(st_area(pa_border))) / 1e6,
     sum(as.numeric(st_area(tpca_union))) / 1e6,
-    sum(as.numeric(st_area(tpca_border))) / 1e6
-  )
-) |>
+    sum(as.numeric(st_area(tpca_border))) / 1e6)) |>
   mutate(
     pct_area_protected =
       100 * protected_area_km2 / region_area_km2
@@ -179,8 +156,7 @@ template <- biodiv_tertiles
 raster_crs <- terra::crs(template)
 
 border_vect <- vect(
-  st_transform(border_shape, crs = raster_crs)
-)
+  st_transform(border_shape, crs = raster_crs))
 
 pa_vect <- vect(
   st_transform(pa_hkh, crs = raster_crs)
@@ -191,8 +167,7 @@ border_mask <- rasterize(
   template,
   field = 1,
   background = 0,
-  touches = FALSE
-)
+  touches = FALSE)
 
 pa_mask <- rasterize(
   pa_vect,
@@ -235,13 +210,11 @@ names(cell_layers) <- c(
   "biodiversity",
   "border",
   "pca",
-  "tpca"
-)
+  "tpca")
 
 high_border_cells <- as.data.frame(
   cell_layers,
-  na.rm = TRUE
-) |>
+  na.rm = TRUE) |>
   filter(
     border == 1,
     biodiversity == 3
@@ -259,8 +232,7 @@ high_biodiv_border_coverage <- high_border_cells |>
     n_covered_by_TPCA = sum(tpca == 1),
     pct_covered_by_TPCA =
       100 * n_covered_by_TPCA /
-      na_if(n_high_biodiv_border_cells, 0L)
-  )
+      na_if(n_high_biodiv_border_cells, 0L))
 
 high_biodiv_border_coverage
 
@@ -272,8 +244,7 @@ compareGeom(
   biodiv_tertiles,
   hfi_tertiles,
   climate_tertiles,
-  stopOnError = TRUE
-)
+  stopOnError = TRUE)
 
 pressure_layers <- c(
   hfi_tertiles,
@@ -291,12 +262,10 @@ names(pressure_layers) <- c(
   "tpca"
 )
 
-# Retain missing pressure values here so each individual
-# pressure can use all its available cells.
+# 
 pressure_cells <- as.data.frame(
   pressure_layers,
-  na.rm = FALSE
-) |>
+  na.rm = FALSE) |>
   filter(border == 1)
 
 # Select cells for each pressure category
@@ -311,8 +280,7 @@ high_pressure_cells <- bind_rows(
   
   pressure_cells |>
     filter(hfi == 3, temp_velocity == 3) |>
-    mutate(pressure = "Both high")
-)
+    mutate(pressure = "Both high"))
 
 # Summarise protection within each category
 high_pressure_border_coverage <- high_pressure_cells |>
@@ -328,8 +296,7 @@ high_pressure_border_coverage <- high_pressure_cells |>
     pct_covered_by_TPCA =
       100 * n_covered_by_TPCA / n_high_border_cells,
     
-    .groups = "drop"
-  )
+    .groups = "drop")
 
 high_pressure_border_coverage
 
@@ -344,8 +311,7 @@ overlap_layers <- c(
   climate_tertiles,
   border_mask,
   pa_mask,
-  tpca_mask
-)
+  tpca_mask)
 
 names(overlap_layers) <- c(
   "biodiversity",
@@ -353,13 +319,11 @@ names(overlap_layers) <- c(
   "temp_velocity",
   "border",
   "pca",
-  "tpca"
-)
+  "tpca")
 
 all_high_border_cells <- as.data.frame(
   overlap_layers,
-  na.rm = TRUE
-) |>
+  na.rm = TRUE) |>
   filter(
     border == 1,
     biodiversity == 3,
