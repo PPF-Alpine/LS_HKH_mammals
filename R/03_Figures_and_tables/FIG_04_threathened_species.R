@@ -27,11 +27,8 @@ species_list <- species_list |>
         case_when(
           is.na(x) | x %in% c("", "NA", "N/A") ~ NA_character_,
           x %in% c("NE", "NE/NA") ~ "NE/NA",
-          TRUE ~ x
-        )
-      }
-    )
-  )
+          TRUE ~ x)}))
+
 #----------------------------------------------------------#
 # GLOBAL ASSESSMENTS
 #----------------------------------------------------------#
@@ -59,8 +56,7 @@ national_plot_df <- species_list |>
   ) |>
   rename(
     group = country_nat_ass,
-    status = status_code_national
-  )
+    status = status_code_national)
 
 #----------------------------------------------------------#
 # SPECIES WITHOUT ANY NATIONAL ASSESSMENT
@@ -79,8 +75,7 @@ national_unassessed_df <- species_list |>
   summarise(n_species = sum(!assessed)) |>
   mutate(
     group = "No national assessment",
-    status = "NE/NA"
-  )
+    status = "NE/NA")
 
 #----------------------------------------------------------#
 # GLOBAL ASSESSMENTS
@@ -161,7 +156,9 @@ p_assessments <- ggplot(
 ) +
   geom_col(
     width = 0.75,
-    position = position_stack(reverse = FALSE)
+    position = position_stack(reverse = FALSE),
+    colour = "grey35",
+    linewidth = 0.2
   ) +
   scale_x_discrete(
     drop = FALSE,
@@ -194,21 +191,32 @@ p_assessments <- ggplot(
 
 p_assessments
 
+#----------------------------------------------------------#
+# save plots
+#----------------------------------------------------------#
 
-output_dir <- file.path(
-  data_storage_path,
-  "MS_FIG_TABL",
-  "Figures"
-)
-
+output_dir <- file.path(data_storage_path,"MS_FIG_TABL/Figures")
 
 ggsave(
-  filename = file.path(output_dir, "FIG_03_threat_assessments.png"),
+  filename = file.path(output_dir, "FIG_04_threat_assessments.png"),
   plot = p_assessments,
   width = 8,
   height = 5,
-  dpi = 300
-)
+  dpi = 400)
+
+ggsave(
+  filename = file.path(output_dir, "FIG_04_threat_assessments.jpeg"),
+  plot = p_assessments,
+  width = 8,
+  height = 5,
+  dpi = 400)
+
+ggsave(
+  filename = file.path(output_dir, "FIG_04_threat_assessments.pdf"),
+  plot = p_assessments,
+  width = 8,
+  height = 5,
+  dpi = 400)
 
 bind_rows(
   national_plot_df,
