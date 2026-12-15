@@ -12,28 +12,20 @@ source(here::here("R/00_Config_file.R"))
 biodiv_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"
-  )
-)
+    "Output/biodiv_dimensions/biodiv_importance_tertiles.tif"))
 
 hfi_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Datasets/hfi/hfi_hkh_tertiles.tif"
-  )
-)
+    "Datasets/hfi/hfi_hkh_tertiles.tif"))
 
 climate_tertiles <- rast(
   file.path(
     data_storage_path,
-    "Datasets/temp_velocity/velocity_temp_tertiles.tif"
-  )
-)
+    "Datasets/temp_velocity/velocity_temp_tertiles.tif"))
 
 # Read HKH boundary
-hkh_shape <- st_read(
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp"
-)
+hkh_shape <- st_read("~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
 
 
 
@@ -48,14 +40,12 @@ compareGeom(
 layers <- c(
   biodiv_tertiles,
   hfi_tertiles,
-  climate_tertiles
-)
+  climate_tertiles)
 
 names(layers) <- c(
   "biodiversity",
   "hfi",
-  "clim_velocity"
-)
+  "clim_velocity")
 
 #----------------------------------------------------------#
 # BIVARIATE WITH BIODIV in GREY
@@ -87,14 +77,12 @@ map_df <- as.data.frame(
       biodiversity == 2 ~ "bio_medium",
       biodiversity == 3 ~ paste0(clim_velocity, hfi)
     ),
-    opacity = if_else(biodiversity == 3, 1, grey_alpha)
-  )
+    opacity = if_else(biodiversity == 3, 1, grey_alpha))
 
 map_colours <- c(
   bivar_cols,
   "bio_low" = "white",
-  "bio_medium" = "grey10"
-)
+  "bio_medium" = "grey10")
 
 #----------------------------------------------------------#
 # Map
@@ -153,8 +141,7 @@ p_map <- ggplot(map_df) +
 
 legend_df <- expand.grid(
   hfi = 1:3,
-  clim_velocity = 1:3
-) |>
+  clim_velocity = 1:3) |>
   mutate(
     combination = paste0(clim_velocity, hfi)
   )
@@ -222,35 +209,29 @@ combined_map_grey
 #----------------------------------------------------------#
 
 output_dir <- file.path(
-  data_storage_path,
-  "MS_FIG_TABL/Figures/pre_inkscape"
-)
+  data_storage_path,"MS_FIG_TABL/Figures/pre_inkscape")
 
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 ggsave(
   filename = file.path(
     output_dir,
-    "FIG_04_temp_hfi_biodiv_grey.png"
-  ),
+    "FIG_04_temp_hfi_biodiv_grey.png"),
   plot = combined_map_grey,
   width = 13,
   height = 7,
   dpi = 300,
-  bg = "white"
-)
+  bg = "white")
 
 ggsave(
   filename = file.path(
     output_dir,
-    "FIG_04_temp_hfi_biodiv_grey.svg"
-  ),
+    "FIG_04_temp_hfi_biodiv_grey.svg"),
   plot = combined_map_grey,
   device = svglite::svglite,
   width = 13,
   height = 7,
-  bg = "white"
-)
+  bg = "white")
 
 
 #----------------------------------------------------------#
@@ -294,9 +275,7 @@ map_df <- as.data.frame(
         "High",
         "Low or medium"
       ),
-      levels = c("High", "Low or medium")
-    )
-  )
+      levels = c("High", "Low or medium")))
 
 #----------------------------------------------------------#
 # One bivariate map, highlighting high biodiversity areas
@@ -308,9 +287,7 @@ p_map <- ggplot(map_df) +
       x = x,
       y = y,
       fill = combination,
-      alpha = biodiv_group
-    )
-  ) +
+      alpha = biodiv_group)) +
   scale_fill_manual(
     values = bivar_cols,
     guide = "none"
@@ -325,13 +302,10 @@ p_map <- ggplot(map_df) +
   ) +
   guides(
     alpha = guide_legend(
-      override.aes = list(fill = "#3b4994")
-    )
-  ) +
+      override.aes = list(fill = "#3b4994"))) +
   coord_sf(
     crs = terra::crs(biodiv_tertiles),
-    expand = FALSE
-  ) +
+    expand = FALSE) +
   theme_void() +
   theme(
     # White background ensures faded colours remain pale
@@ -347,8 +321,7 @@ p_map <- ggplot(map_df) +
     plot.subtitle = element_text(size = 11),
     legend.position = "bottom",
     legend.title = element_text(size = 10),
-    legend.text = element_text(size = 10)
-  )
+    legend.text = element_text(size = 10))
 
 #----------------------------------------------------------#
 # Bivariate colour legend
@@ -356,20 +329,17 @@ p_map <- ggplot(map_df) +
 
 legend_df <- expand.grid(
   hfi = 1:3,
-  clim_velocity = 1:3
-) |>
+  clim_velocity = 1:3) |>
   mutate(
     combination = paste0(clim_velocity, hfi)
   )
 
 p_bivar_legend <- ggplot(
   legend_df,
-  aes(x = hfi, y = clim_velocity, fill = combination)
-) +
+  aes(x = hfi, y = clim_velocity, fill = combination)) +
   geom_tile(
     colour = "white",
-    linewidth = 0.4
-  ) +
+    linewidth = 0.4) +
   scale_fill_manual(
     values = bivar_cols,
     guide = "none"
@@ -382,8 +352,7 @@ p_bivar_legend <- ggplot(
   scale_y_continuous(
     breaks = 1:3,
     labels = c("Low", "Medium", "High"),
-    expand = c(0, 0)
-  ) +
+    expand = c(0, 0)) +
   coord_fixed() +
   labs(
     x = "Human footprint",
@@ -402,8 +371,7 @@ p_bivar_legend <- ggplot(
       margin = margin(r = 8)
     ),
     axis.text = element_text(colour = "black"),
-    plot.margin = margin(15, 15, 15, 15)
-  )
+    plot.margin = margin(15, 15, 15, 15))
 
 #----------------------------------------------------------#
 # Combine map and legend
@@ -420,34 +388,28 @@ combined_map
 
 output_dir <- file.path(
   data_storage_path,
-  "MS_FIG_TABL/Figures"
-)
+  "MS_FIG_TABL/Figures")
 
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-ggsave(
-  filename = file.path(
+ggsave(filename = file.path(
     output_dir,
-    "FIG_04_temp_hfi_high_biodiv.png"
-  ),
+    "FIG_05_temp_hfi_high_biodiv.png"),
   plot = combined_map,
   width = 13,
   height = 7,
   dpi = 300,
-  bg = "white"
-)
+  bg = "white")
 
 ggsave(
   filename = file.path(
     output_dir,
-    "FIG_04_temp_hfi_high_biodiv.svg"
-  ),
+    "FIG_05_temp_hfi_high_biodiv.svg"),
   plot = combined_map,
   device = svglite::svglite,
   width = 13,
   height = 7,
-  bg = "white"
-)
+  bg = "white")
 
-################################
+# This figure has further been processed using inkscape
 

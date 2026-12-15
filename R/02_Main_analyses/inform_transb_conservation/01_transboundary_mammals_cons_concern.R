@@ -6,12 +6,18 @@ source(here::here("R/00_Config_file.R"))
 #---------------------------------------------#
 
 species_list <- readxl::read_excel(
-  file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx")
-)
+  file.path(
+    data_storage_path,
+    "Datasets/species_list/HKH_mammal_list",
+    "species_list_HKH_mammals_ANALYSES.xlsx"
+  ),na=c("NA")) 
 
 #---------------------------------------------#
 # how many species are shared across at least one border; more borders
 #---------------------------------------------#
+
+species_list|>
+  filter(transboundary=="TRUE")
 
 country_pair_counts <- species_list |>
   select(species, country_pairs) |>
@@ -199,7 +205,7 @@ pair_assessments <- species_pairs |>
   )|>
   distinct()
 
-#  individual comparisons
+#  individual comparisons --> 2624 county pair comparisons
 pair_assessments
 
 

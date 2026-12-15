@@ -88,8 +88,7 @@ bivar_cols <- c(
   "23" = "#5698b9",
   "31" = "#be64ac",
   "32" = "#8c62aa",
-  "33" = "#3b4994"
-)
+  "33" = "#3b4994")
 grey_alpha <- 0.2
 
 map_df <- as.data.frame(
@@ -213,7 +212,7 @@ country_pair_summary <- species_list |>
 
 country_pair_summary
 
-# Draw the total first, then overlay the threatened subset
+# 
 p_transboundary <- ggplot(
   country_pair_summary,
   aes(y = reorder(country_pair, n_species))
@@ -247,7 +246,7 @@ plot(p_transboundary)
 # Panel B | Transboundary mammal richness by border segment
 #----------------------------------------------------------#
 
-# Use the original border segment lines
+# borders
 stopifnot(
   all(sf::st_geometry_type(border_segments) %in%
         c("LINESTRING", "MULTILINESTRING"))
@@ -361,3 +360,8 @@ ggsave(
   height = 7,
   bg = "transparent"
 )
+
+
+# this figure has further been processed using inkscape
+#----------------------------------------------------------#
+

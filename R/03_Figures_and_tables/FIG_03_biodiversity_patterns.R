@@ -7,7 +7,7 @@ library(sf)
 library(dplyr)
 library(grid)
 
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #---------------------------------------------#
 # load raster files
@@ -25,71 +25,52 @@ uniqueness             <- rast(file.path(data_storage_path, "Output/biodiv_dimen
 # plot full biodiversity patterns
 #---------------------------------------------#
 
-palettes <- list(
-  
-  richness = c(
+palettes <- list(richness = c(
     "#440154", "#414487", "#2A788E",
     "#22A884", "#7AD151", "#FDE725"),
-  
   geo = c(
     "#102A52", "#205D68", "#477F70",
-    "#A4A052", "#D6AB68", "#F1CEB8", "#F3D6EB"
-  ),
-  
+    "#A4A052", "#D6AB68", "#F1CEB8", "#F3D6EB"),
   elev = c(
     "#173B5E",
     "#245F78",
     "#34888C",
     "#69ADA0",
     "#A8CDB4",
-    "#DFEBD0"
-  ),
-  
-  hkh = c(
+    "#DFEBD0"),hkh = c(
     "#FFF5B0", "#E8CF45", "#D99A22",
-    "#B96017", "#843313", "#421B19"
-  ),
+    "#B96017", "#843313", "#421B19"),
   uniq = c(
     "#24205C", "#284B83", "#477F9B",
-    "#8FAFAF", "#D1D1BE", "#FFF0E5"
-  )
-)
+    "#8FAFAF", "#D1D1BE", "#FFF0E5"))
+
 p_total_full <- plot_biodiv_patterns(
-  species_richness_total, "Total species richness",palettes$richness, scaled = FALSE
-)
+  species_richness_total, "Total species richness",palettes$richness, scaled = FALSE)
 
 p_small_log_full <- plot_biodiv_patterns(
-  smallest_range_log, "Geographical range restriction (log)", palettes$geo
-)
+  smallest_range_log, "Geographical range restriction (log)", palettes$geo)
 
 
 p_elev_full <- plot_biodiv_patterns(
-  elev_range, "Elevational range restriction ", palettes$geo
-)
+  elev_range, "Elevational range restriction ", palettes$geo)
 
 p_hkh_full <- plot_biodiv_patterns(
-  HKH_only, "HKH restriction", palettes$geo
-)
+  HKH_only, "HKH restriction", palettes$geo)
 
 p_uniq_full <- plot_biodiv_patterns(
-  uniqueness, "Community uniqueness", palettes$hkh
-)
+  uniqueness, "Community uniqueness", palettes$hkh)
 
-final_plot_full <- (
-  (p_total_full | p_small_log_full) /
+
+final_plot_full <- ((p_total_full | p_small_log_full) /
     (p_elev_full | p_hkh_full) /
-    (p_uniq_full | plot_spacer())
-) +
+    (p_uniq_full | plot_spacer())) +
   plot_annotation(
     title = "Full HKH region",
     theme = theme(
       plot.title = element_text(
         size = 14,
         face = "bold",
-        hjust = 0.5
-      )
-    )
-  )
+        hjust = 0.5)))
 
 final_plot_full
 
@@ -99,34 +80,29 @@ final_plot_full
 # and biodiversity metrics below
 #---------------------------------------------#
 
-# optional: add panel labels
+# 
 p_total_full2 <- p_total_full +
   labs(tag = "A") +
   theme(
     plot.tag = element_text(size = 16, face = "bold"),
-    plot.tag.position = c(0.02, 0.98)
-  )
+    plot.tag.position = c(0.02, 0.98))
 
-p_small_full2 <- p_small_log_full +
-  labs(tag = "B") +
+p_small_full2 <- p_small_log_full +labs(tag = "B") +
   theme(
     plot.tag = element_text(size = 16, face = "bold"),
-    plot.tag.position = c(0.02, 0.98)
-  )
+    plot.tag.position = c(0.02, 0.98))
 
 p_elev_full2 <- p_elev_full +
   labs(tag = "C") +
   theme(
     plot.tag = element_text(size = 16, face = "bold"),
-    plot.tag.position = c(0.02, 0.98)
-  )
+    plot.tag.position = c(0.02, 0.98))
 
 p_hkh_full2 <- p_hkh_full +
   labs(tag = "D") +
   theme(
     plot.tag = element_text(size = 16, face = "bold"),
-    plot.tag.position = c(0.02, 0.98)
-  )
+    plot.tag.position = c(0.02, 0.98))
 
 p_uniq_full2 <- p_uniq_full +
   labs(tag = "E") +
@@ -156,21 +132,26 @@ final_plot_combined
 # save
 #---------------------------------------------#
 
-out_fig_dir <- file.path(data_storage_path, "MS_FIG_TABL/Figures/pre_inkscape")
+out_fig_dir <- file.path(data_storage_path, "MS_FIG_TABL/Figures")
 
 ggsave(
-  filename = file.path(out_fig_dir, "FIG_02_biodiv_patterns.png"),
+  filename = file.path(out_fig_dir, "FIG_03_biodiv_patterns.png"),
   plot = final_plot_combined,
   width = 12,
   height = 12,
-  dpi = 400
-)
+  dpi = 400)
 
 ggsave(
-  filename = file.path(out_fig_dir, "FIG_02_biodiv_patterns.svg"),
+  filename = file.path(out_fig_dir, "FIG_03_biodiv_patterns.pdf"),
   plot = final_plot_combined,
   width = 12,
   height = 12,
-  dpi = 400
-)
+  dpi = 400)
+
+ggsave(
+  filename = file.path(out_fig_dir, "FIG_03_biodiv_patterns.jpg"),
+  plot = final_plot_combined,
+  width = 12,
+  height = 12,
+  dpi = 400)
 

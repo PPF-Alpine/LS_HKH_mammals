@@ -1,7 +1,7 @@
 # Summarise global and national Red List assessments for HKH mammals.
 # Compare national categories with global categories and among countries.
 
-# 🔁🔁🔁🔁🔁🔁 @ Lotta check all numbers are correct in tables and ms
+# 
 #----------------------------------------------------------#
 # set up---
 #----------------------------------------------------------#
@@ -77,6 +77,10 @@ national_status_summary <- species_list |>
   count(status_summary_national, name = "n_species")
 
 national_status_summary
+
+# overview table number and percentage 
+bind_cols(national_status_summary,global_status_summary)
+
 
 # Summarise coverage per species across all available assessments.
 # DD takes precedence if recorded globally or in any national assessment.

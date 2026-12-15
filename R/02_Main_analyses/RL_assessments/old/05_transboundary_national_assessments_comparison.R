@@ -2,10 +2,9 @@
 #--------------------------------------------------------------------------------------------------------------#
 # how many of the transboundary species are assessed by only one country, both or how do the assessments differ
 #---------------------------------------------------------------------------------------------------------------#
-
-# 🔁🔁🔁🔁🔁🔁 check disagreeing asseessments for same country
-
-# load transboundary species df 
+library(dplyr)
+library(tidyr)
+library(stringr)
 
 species_list_ass <- readxl::read_excel(
   file.path(
@@ -20,9 +19,6 @@ species_list_ass <- readxl::read_excel(
 #---------------------------------------------#
 # join assessments by country
 #---------------------------------------------#
-library(dplyr)
-library(tidyr)
-library(stringr)
 
 # One row per species and border pair
 species_list_transb <- species_list_ass |>
@@ -83,7 +79,7 @@ assessment_lookup |>
 # differences in assessments per country
 #---------------------------------------------#
 
-assessment_lookup|>
+species_list_ass|>
   distinct(status_code_national)
 
 scores <- c(

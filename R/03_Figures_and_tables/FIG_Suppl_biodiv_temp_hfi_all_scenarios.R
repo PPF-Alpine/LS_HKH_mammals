@@ -2,7 +2,7 @@ library(terra)
 library(ggplot2)
 library(patchwork)
 
-# Load rasters ------------------------------------------------------------
+# Load rasters
 
 temp_dir <- file.path(data_storage_path, "Datasets", "temp_velocity")
 hfi_dir <- file.path(data_storage_path, "Datasets", "hfi")
@@ -39,7 +39,7 @@ biodiv_tertiles <- rast(file.path(
   biodiv_dir, "biodiv_importance_tertiles.tif"
 ))
 
-# Palettes and breaks -----------------------------------------------------
+# Palettes and breaks 
 
 map_palettes <- list(
   biodiversity = c(
@@ -65,7 +65,7 @@ temp_labels <- c(
   ">0.5–1", ">1–5", ">5"
 )
 
-# Build one raster map ----------------------------------------------------
+#  one raster map
 
 make_raster_map <- function(r, palette, legend_title, tag,
                             breaks = NULL, band_labels = NULL,
@@ -131,11 +131,10 @@ make_raster_map <- function(r, palette, legend_title, tag,
       plot.title = element_text(size = 13, hjust = 0.5),
       plot.tag = element_text(size = 20),
       plot.tag.position = c(0.02, 0.98),
-      plot.margin = margin(3, 3, 3, 3)
-    )
+      plot.margin = margin(3, 3, 3, 3))
 }
 
-# Biodiversity and human footprint ----------------------------------------
+# Biodiversity and human footprint 
 
 p_biodiv_cont <- make_raster_map(
   biodiv, map_palettes$biodiversity, "Biodiversity\ncomposite", "A"
@@ -157,7 +156,7 @@ p_hfi <- make_raster_map(
   tertiles = TRUE
 )
 
-# Temperature velocity scenarios ------------------------------------------
+# Temperature velocity scenarios 
 
 make_temp_row <- function(velocity, tertile_raster, scenario, tags) {
   list(
@@ -187,7 +186,7 @@ temp_ssp37 <- make_temp_row(
   clim_velocity_37, climate_tertiles_37, "SSP3-7.0", c("I", "J")
 )
 
-# Assemble and save -------------------------------------------------------
+# save maps
 
 combined_maps <- wrap_plots(
   c(
@@ -210,8 +209,27 @@ ggsave(
   width = 14,
   height = 18,
   units = "in",
+  dpi = 300)
+
+
+ggsave(
+  filename = file.path(figure_dir, "Supp_var_cont_tertiles_all_scen.jpeg"),
+  plot = combined_maps,
+  width = 14,
+  height = 18,
+  units = "in",
   dpi = 300
 )
+
+
+ggsave(
+  filename = file.path(figure_dir, "Supp_var_cont_tertiles_all_scen.pdf"),
+  plot = combined_maps,
+  width = 14,
+  height = 18,
+  units = "in",
+  dpi = 300)
+
 
 out_fig_dir <- file.path(data_storage_path, "MS_FIG_TABL/Figures/pre_inkscape")
 ggsave(
