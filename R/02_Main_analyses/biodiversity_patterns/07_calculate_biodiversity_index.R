@@ -65,7 +65,7 @@ mask_hkh <- !is.na(HKH_only)
 # replace NA with 0 only inside HKH
 elev_01 <- ifel(mask_hkh & is.na(elev_01), 0, elev_01)
 geo_01  <- ifel(mask_hkh & is.na(geo_01), 0, geo_01)
-geo_log_01  <- ifel(mask_hkh & is.na(geo_01), 0, geo_01)
+geo_log_01  <- ifel(mask_hkh & is.na(geo_log_01), 0, geo_log_01)
 hkh_01  <- ifel(mask_hkh & is.na(hkh_01), 0, hkh_01)
 uniq_01 <- ifel(mask_hkh & is.na(uniq_01), 0, uniq_01)
 thr_01 <- ifel(mask_hkh & is.na(thr_01), 0, thr_01)
