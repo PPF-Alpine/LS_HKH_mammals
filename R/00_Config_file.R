@@ -2,14 +2,13 @@
 # 1. Load packages -----
 #----------------------------------------------------------#
 
-# define packages
+# define packages (devtools, renv and usethis are set-up tools and are
+#   not attached: renv::init() and renv::project() would mask
+#   terra::init() and terra::project() in scripts that load terra first)
 package_list <- 
   c(
-    "devtools",
     "here",      
-    "renv",       
     "tidyverse",  
-    "usethis",
     "ggplot2",
     "purrr",
     "terra"
