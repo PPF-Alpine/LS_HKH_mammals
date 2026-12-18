@@ -4,7 +4,7 @@ source(here::here("R/00_Config_file.R"))
 
 # Table 3: Conservation concern and national Red List assessment coverage for transboundary mammals in the Hindu Kush Himalaya region
 
-species_list <- readxl::read_excel(
+species_list_ass <- readxl::read_excel(
   file.path(
     data_storage_path,
     "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"
