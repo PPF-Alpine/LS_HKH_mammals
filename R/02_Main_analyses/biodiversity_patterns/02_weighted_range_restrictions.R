@@ -153,4 +153,3 @@ writeRaster(log_geo_weighted,file.path(data_storage_path, "Output/biodiv_dimensi
 
 
 
-plot(geo_weighted_scaled)
