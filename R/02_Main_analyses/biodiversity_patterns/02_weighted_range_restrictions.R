@@ -146,10 +146,16 @@ hkh_weighted <- calculate_weighted_index(
 #---------------------------------------------#
 # save rasters 
 #---------------------------------------------#
-writeRaster(elev_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
-writeRaster(geo_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
-writeRaster(hkh_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
-writeRaster(log_geo_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"))
+dir.create(
+  file.path(data_storage_path, "Output/biodiv_dimensions"),
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+writeRaster(elev_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"), overwrite = TRUE)
+writeRaster(geo_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"), overwrite = TRUE)
+writeRaster(hkh_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"), overwrite = TRUE)
+writeRaster(log_geo_weighted,file.path(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"), overwrite = TRUE)
 
 
 

@@ -102,4 +102,5 @@ writexl::write_xlsx(
 # also save the PA raster 
 terra::writeRaster(pa_raster,file.path(
   data_storage_path,
-  "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.tiff"))
+  "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.tiff"),
+  overwrite = TRUE)

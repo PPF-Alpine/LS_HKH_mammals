@@ -57,7 +57,13 @@ plot(species_richness_hkh)
 # save richness file 
 #---------------------------------------------#
 
-writeRaster(species_richness_hkh,file.path(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
+dir.create(
+  file.path(data_storage_path, "Output/biodiv_dimensions"),
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+writeRaster(species_richness_hkh,file.path(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"), overwrite = TRUE)
 
 global(species_richness_hkh, "max", na.rm = TRUE)
 global(species_richness_hkh, "mean", na.rm = TRUE)
