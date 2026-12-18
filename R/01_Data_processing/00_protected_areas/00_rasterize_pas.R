@@ -63,4 +63,4 @@ plot(pa_raster)
 # save raster  --
 #----------------------------------------------------------#
 
-writeRaster(pa_raster, paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_clean.tiff",overwrite=TRUE)) 
+writeRaster(pa_raster, paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_clean.tiff"), overwrite = TRUE) 

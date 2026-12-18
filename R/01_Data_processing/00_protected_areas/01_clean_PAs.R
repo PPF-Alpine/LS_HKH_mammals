@@ -195,6 +195,6 @@ pa_merge_tr_country |>
 #----------------------------------------------------------#
 
 sf::st_write(pa_merge_tr_country,
-             paste0(data_storage_path, "Datasets/protected_areas/HKH_wdpa_clean_IND_CHN_FINAL.shp",append=FALSE))
+             paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp"), append = FALSE)
 
 
