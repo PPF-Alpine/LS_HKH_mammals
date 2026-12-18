@@ -33,16 +33,18 @@ current_dir <- here::here()
 # 3. Load functions -----
 #----------------------------------------------------------#
 
-# get vector of general functions
+# get vector of general functions (full paths from here::here(), with the
+#   folder name as on disk; R/functions/ works only on Windows)
 fun_list <- 
   list.files(
-    path = "R/Functions/",
-    pattern = "*.R",
-    recursive = TRUE) 
+    path = here::here("R", "Functions"),
+    pattern = "[.]R$",
+    recursive = TRUE,
+    full.names = TRUE) 
 
 # source them
 sapply(
-  paste0("R/functions/", fun_list, sep = ""),
+  fun_list,
   source)
 
 
