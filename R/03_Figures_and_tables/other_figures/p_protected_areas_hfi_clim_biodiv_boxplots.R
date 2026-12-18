@@ -79,10 +79,10 @@ dens_df_clean <- dens_df |>
 # extract within pas 
 #----------------------------------------------------------#
 pa <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp")
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp"))
 
 pa <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp")
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp"))
 
 pa_clean <- pa |>
   st_zm(drop = TRUE, what = "ZM") |>   # remove Z/M dimensions
