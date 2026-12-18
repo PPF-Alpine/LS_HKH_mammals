@@ -10,6 +10,11 @@ library(readxl)
 
 source(here::here("R/00_Config_file.R"))
 
+# HKH grid (30 arc-seconds); the protected-area raster is made on it
+template <- terra::rast(
+  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
+)
+
 #---------------------------------------------#
 # get species raster files
 #---------------------------------------------#
@@ -40,7 +45,7 @@ raster_files <- tibble(
 
 pa_shp <- sf::st_read(
   file.path(data_storage_path,
-    "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_cHN_FINAL_clean.shp")) |>
+    "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp")) |>
   sf::st_transform(crs = terra::crs(template)) |> sf::st_make_valid()
 
 pa_shp$protected <- 1L
@@ -97,4 +102,4 @@ writexl::write_xlsx(
 # also save the PA raster 
 terra::writeRaster(pa_raster,file.path(
   data_storage_path,
-  "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_cHN_FINAL_clean.tiff"))
+  "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.tiff"))
