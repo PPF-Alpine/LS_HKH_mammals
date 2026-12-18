@@ -296,3 +296,33 @@ m_pa_glmm_binomial <-
 performance::check_residuals(m_pa_glmm_binomial)
 
 stats::AIC(m_pa_glmm_binomial, m_pa_glmm)
+
+
+#----------------------------------------------------------#
+# save model, odds ratios, predictions and AIC comparison
+#----------------------------------------------------------#
+
+out_dir_glmm <- file.path(data_storage_path, "Output/protection_glmm")
+
+dir.create(out_dir_glmm, recursive = TRUE, showWarnings = FALSE)
+
+saveRDS(m_pa_glmm, file.path(out_dir_glmm, "m_pa_glmm.rds"))
+
+# one table of all odds ratios of the Results, with 95% CIs
+table_or_all <- bind_rows(
+  hfi = tibble::as_tibble(table_or_hfi),
+  velocity = tibble::as_tibble(table_or_velocity),
+  biodiversity = tibble::as_tibble(table_or_biodiversity),
+  .id = "term")
+
+readr::write_csv(
+  table_or_all,
+  file.path(out_dir_glmm, "odds_ratios_glmm.csv"))
+
+readr::write_csv(
+  pred_pa,
+  file.path(out_dir_glmm, "predictions_glmm.csv"))
+
+readr::write_csv(
+  table_aic,
+  file.path(out_dir_glmm, "aic_comparison_glmm.csv"))
