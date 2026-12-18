@@ -9,7 +9,7 @@ biodiv_imp <- rast(
 )
 
 clim_velocity_temp <- rast(
-  file.path(data_storage_path, "Datasets/climate_shift/clim_velocity/clim_velocity_temp_capped.tif")
+  file.path(data_storage_path, "Datasets/temp_velocity/clim_velocity_temp_capped.tif")
 )
 
 hfi <- rast(
