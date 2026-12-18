@@ -47,30 +47,35 @@ sapply(
 
 
 #----------------------------------------------------------#
-# 4. Authorise the user -----
+# 4. Set the data folder -----
 #----------------------------------------------------------#
 
-# specify here the data storage path
-
-auth_tibble <-
-  tibble(
-    name = c("losch5089","lotta"),
-    paths = c(
-      "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/",
-      "C:/Users/lotta/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/"
-    )
-  )
-
-sys_info <- Sys.info()
-
-username <- 
-  sys_info["user"]
+# The data are in the Data/ folder of the project, unless a git-ignored
+#   secrets.yaml in the project root names another folder with one line,
+#   e.g.  Data: "C:/Users/<user>/Manuscripts/Ch_2_HKH_mammals"
+#   (see secrets_example.yaml).
+# Build every path with file.path(data_storage_path, ...); the path has
+#   no trailing slash.
+path_secrets <-
+  here::here("secrets.yaml")
 
 data_storage_path <-
-  auth_tibble |> 
-  dplyr::filter(name == username) |> 
-  dplyr::select(paths) |> 
-  pluck(1)
+  if (
+    file.exists(path_secrets)
+  ) {
+    yaml::read_yaml(path_secrets)[["Data"]]
+  } else {
+    here::here("Data")
+  }
+
+if (
+  !dir.exists(data_storage_path)
+) {
+  stop(
+    "The data folder does not exist: ", data_storage_path,
+    ". Put the data in Data/ or give its path in secrets.yaml."
+  )
+}
 
 
 #----------------------------------------------------------#
