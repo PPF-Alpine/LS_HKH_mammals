@@ -17,7 +17,7 @@ pa <- st_read(
 hkh_boundary <- st_read(
   file.path(
     data_storage_path,
-    "Datasets/HKH_boundary/HKH_boundary.shp"),
+    "Datasets/HKH_boundary/HKH_Boundary.shp"),
   quiet = TRUE
 )
 

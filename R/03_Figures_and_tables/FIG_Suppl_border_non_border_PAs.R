@@ -11,7 +11,7 @@ pa_merge_tr_country <- sf::st_read(
 
 # Read HKH boundary
 hkh_boundary <- st_read(
-  file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp")
+  file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp")
 )
 
 

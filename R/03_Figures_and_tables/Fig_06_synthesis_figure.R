@@ -44,7 +44,7 @@ species_list_transb <- read.csv(
 
 # Read HKH boundary
 hkh_shape <- st_read(
-  file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
+  file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 
 # load border tertile rasters 

@@ -25,7 +25,7 @@ climate_tertiles <- rast(
     "Datasets/temp_velocity/velocity_temp_tertiles.tif"))
 
 # Read HKH boundary
-hkh_shape <- st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_shape <- st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 
 

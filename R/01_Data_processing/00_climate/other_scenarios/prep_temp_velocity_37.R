@@ -21,7 +21,7 @@ annual_temp_ssp37 <- rast(file.path(data_storage_path, "Datasets/temp_velocity/C
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 # 
 mountain_range <- hkh_boundary
 mountain_range_name <- mountain_range$Mntn_rn

@@ -22,7 +22,7 @@ hfi <- rast(file.path(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 #----------------------------------------------------------#
 # crop and mask HFI and LUC to hkh  -

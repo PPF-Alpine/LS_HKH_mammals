@@ -40,7 +40,7 @@ wdpa_hkh <- map(hkh_countries, fetch_wdpa_country) %>%
   bind_rows()
 
 # Read HKH boundary
-hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 #  CRS consistent
 hkh_boundary <- st_transform(hkh_boundary, st_crs(wdpa_hkh))
