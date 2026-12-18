@@ -15,11 +15,18 @@ library(rmdd)
 #----------------------------------------------------------#
 
 # load RL and HKH list
-df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))
+df <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))
 
 head(df)
 
-iucn_key <-"6U8o8k6YEKh8TaGDeNonEezQQyu9vMYLUCyd"
+# The IUCN Red List API key is read from the environment variable
+#   IUCN_REDLIST_KEY, set in a git-ignored .Renviron file
+#   (usethis::edit_r_environ("project")); never write it in a script
+iucn_key <- Sys.getenv("IUCN_REDLIST_KEY")
+
+if (!nzchar(iucn_key)) {
+  stop("Set IUCN_REDLIST_KEY in .Renviron (see the comment above).")
+}
 
 
 mdd_names <- df |>

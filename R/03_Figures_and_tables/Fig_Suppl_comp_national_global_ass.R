@@ -10,7 +10,7 @@ library(scales)
 
 source(here::here("R/00_Config_file.R"))
 
-rl_comp<-read.csv(paste0(data_storage_path,"Datasets/species_list/rl_assessments/national_global_threat_comparison.csv"))
+rl_comp<-read.csv(file.path(data_storage_path, "Datasets/species_list/rl_assessments/national_global_threat_comparison.csv"))
 
 #-----------------------------#
 # Prepare data: all categories

@@ -11,14 +11,14 @@ library(tidyverse)
 library(sf)
 
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # 0. load files  -----
 #----------------------------------------------------------#
 
 
-species_list <- readxl::read_excel(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"))|>
+species_list <- readxl::read_excel(file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"))|>
   rename(sciname=species)
 
 #----------------------------------------------------------#
@@ -29,7 +29,6 @@ species_list <- readxl::read_excel(paste0(data_storage_path,"Datasets/species_li
 target_sciname <- "Ursus arctos"
 mammal <- get_mdd_map(target_sciname)
 
-x11()
 plot(mammal)
 
 all_sciname <- unique(species_list$sciname)
@@ -88,6 +87,6 @@ mammals_raw <- sf::st_as_sf(mammals_raw)
 #----------------------------------------------------------#
 sf::st_write(
   mammals_raw,
-  paste0(data_storage_path, "Datasets/species_list/MDD_downloads/mammals_raw.gpkg"),
+  file.path(data_storage_path, "Datasets/species_list/MDD_downloads/mammals_raw.gpkg"),
   layer = "hkh_mammals", delete_layer = TRUE)
 

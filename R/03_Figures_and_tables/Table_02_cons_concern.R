@@ -30,7 +30,7 @@ n_total <- nrow(all_species)
 
 
 # Global cons status
-global_status_summary <- status_data |>
+global_status_summary <- species_list |>
   transmute(
     species,
     status = coalesce(status_summary_global, "not assessed")
@@ -39,7 +39,7 @@ global_status_summary <- status_data |>
   count(status, name = "Number")
 
 # National cons status: count each species once per status across countries
-national_status_records <- status_data |>
+national_status_records <- species_list |>
   filter(
     !is.na(status_summary_national),
     status_summary_national != "not assessed"

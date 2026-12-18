@@ -5,6 +5,10 @@ library(dplyr)
 library(purrr)
 library(tibble)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 #---------------------------------------------#
 # get border data from GADM 
 #---------------------------------------------#
@@ -147,7 +151,6 @@ pairwise_borders <- pairwise_borders |>
   arrange(border_part_id) |>
   mutate(border_part_id = row_number())
 
-x11()
 plot(pairwise_borders)
 
 #----------------------------------------------------------#

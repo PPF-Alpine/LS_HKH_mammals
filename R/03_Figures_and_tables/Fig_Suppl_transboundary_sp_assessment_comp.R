@@ -1,3 +1,6 @@
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 
 
 
@@ -83,7 +86,7 @@ nat_ass
 # save plot 
 #---------------------------------------------#
 ggsave(
-  filename = paste0(
+  filename = file.path(
     data_storage_path,
     "MS_FIG_TABL/Figures/Supp_Fig_transb_nat_ass.png"
   ),

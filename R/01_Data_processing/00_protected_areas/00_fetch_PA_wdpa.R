@@ -22,8 +22,6 @@ source(here::here("R/00_Config_file.R"))
 hkh_countries <- c("AFG", "PAK", "IND", "NPL",
                    "BTN", "CHN", "MMR", "BGD")
 
-hkh_countries <- c("NPL")
-
 # Function to fetch WDPA data for one country
 fetch_wdpa_country <- function(country_iso) {
   message("Downloading WDPA data for: ", country_iso)
@@ -42,7 +40,7 @@ wdpa_hkh <- map(hkh_countries, fetch_wdpa_country) %>%
   bind_rows()
 
 # Read HKH boundary
-hkh_boundary <- sf::st_read(paste0(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 #  CRS consistent
 hkh_boundary <- st_transform(hkh_boundary, st_crs(wdpa_hkh))
@@ -65,4 +63,9 @@ PA_metadata <- wdpa_hkh_clip |>
   sf::st_drop_geometry()
 
 
-sf::st_write(paste0(data_storage_path, "Datasets/HKH_boundary/pa_in_hkh.gpkg"))
+# save the clipped protected areas where 01_clean_PAs.R reads them
+sf::st_write(
+  wdpa_hkh_clip,
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/pa_in_hkh.gpkg"),
+  delete_dsn = TRUE
+)

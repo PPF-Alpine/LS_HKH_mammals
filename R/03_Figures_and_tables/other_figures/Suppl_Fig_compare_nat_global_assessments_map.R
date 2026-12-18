@@ -7,7 +7,7 @@ library(patchwork)    # to arrange plots
 #---------------------------------------------#
 # Step 1: list files
 #---------------------------------------------#
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 
 threatened<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/global_threathened_species_richness.tif"))

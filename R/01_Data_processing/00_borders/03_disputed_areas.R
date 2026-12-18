@@ -5,6 +5,10 @@ library(dplyr)
 library(purrr)
 library(tibble)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 #---------------------------------------------#
 # get border data from GADM 
 #---------------------------------------------#

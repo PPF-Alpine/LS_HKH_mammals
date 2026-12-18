@@ -2,6 +2,10 @@ library(terra)
 library(ggplot2)
 library(patchwork)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 # Load rasters
 
 temp_dir <- file.path(data_storage_path, "Datasets", "temp_velocity")

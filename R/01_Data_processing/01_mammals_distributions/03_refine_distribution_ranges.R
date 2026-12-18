@@ -11,7 +11,8 @@ source(here::here("R/00_Config_file.R"))
 
 
 # load dem
-dem <- terra::rast("~/Desktop/Datasets/Mountains/DEM/DEM for Lotta/GMTED2010_30.tiff")
+# global GMTED2010 DEM (30 arc-seconds); copy it into Datasets/DEM_global/
+dem <- terra::rast(file.path(data_storage_path, "Datasets/DEM_global/GMTED2010_30.tiff"))
 
 # species list
 species_list <- readxl::read_excel(

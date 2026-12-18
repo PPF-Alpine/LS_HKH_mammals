@@ -1,3 +1,6 @@
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 
 #----------------------------------------------------------#
 # RCP 8.5 

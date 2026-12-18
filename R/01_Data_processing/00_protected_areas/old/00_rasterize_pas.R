@@ -6,7 +6,7 @@ library(dplyr)
 library(units)
 
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # load files  -----
@@ -14,12 +14,12 @@ source(here::here("R/00_Config_file_HKH.R"))
 
 
 pa <- sf::st_read(
-  paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp"
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_clean.shp"
 )) |>
   st_make_valid()
 
 #pa <- sf::st_read(
-# paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp")) |> st_make_valid()
+# file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_clip.shp")) |> st_make_valid()
 
 #----------------------------------------------------------#
 # set template -----
@@ -63,4 +63,4 @@ plot(pa_raster)
 # save raster  --
 #----------------------------------------------------------#
 
-writeRaster(pa_raster, paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_clean.tiff",overwrite=TRUE)) 
+writeRaster(pa_raster, file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_clean.tiff"), overwrite = TRUE) 

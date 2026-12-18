@@ -1,15 +1,10 @@
-
-#---------------------------------------------#
-# save 
-#---------------------------------------------#
-
-writexl::write_xlsx(
-  matches_select,
-  file.path(data_storage_path, "Datasets/species_list/species_metadata/species_list_HKH_mammals_TAXONOMIES.xlsx"))
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
 
 
-
-taxonomies <- readxl::read_xlsx(paste0(data_storage_path, "Datasets/species_list/species_metadata/species_list_HKH_mammals_TAXONOMIES.xlsx"))
+# the table is written by 01_Data_processing/02_red_lists/
+#   00_taxonomic_standardization.R
+taxonomies <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/species_metadata/species_list_HKH_mammals_TAXONOMIES.xlsx"))
 
 
 library(dplyr)

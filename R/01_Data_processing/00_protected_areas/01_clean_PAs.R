@@ -17,7 +17,7 @@ library(stringr)
 source(here::here("R/00_Config_file.R"))
 
 
-pa_in_hkh <- sf::st_read(paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/pa_in_hkh.gpkg"))
+pa_in_hkh <- sf::st_read(file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/pa_in_hkh.gpkg"))
 
 
 #----------------------------------------------------------#
@@ -96,7 +96,7 @@ pa_merge|>
 # add columns for transboundary PA --
 #----------------------------------------------------------#
 pa_merge <- sf::st_read(
-  paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp"))|>
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp"))|>
   select(-transb,-country,-iso_a3)
 
 pa_merge <- pa_merge |>
@@ -195,6 +195,6 @@ pa_merge_tr_country |>
 #----------------------------------------------------------#
 
 sf::st_write(pa_merge_tr_country,
-             paste0(data_storage_path, "Datasets/protected_areas/HKH_wdpa_clean_IND_CHN_FINAL.shp",append=FALSE))
+             file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp"), append = FALSE)
 
 

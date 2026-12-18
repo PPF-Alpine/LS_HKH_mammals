@@ -14,14 +14,14 @@ library(terra)
 #----------------------------------------------------------#
 
 # temp
-annual_temp <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio1_1981-2010_V.2.1.tif"))
+annual_temp <- rast(file.path(data_storage_path, "Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio1_1981-2010_V.2.1.tif"))
 
 # this is averaged data for ssp85 2040-2070
-annual_temp_ssp37 <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_mpi-esm1-2-hr_ssp370_bio01_2041-2070_V.2.1.tif"))
+annual_temp_ssp37 <- rast(file.path(data_storage_path, "Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_mpi-esm1-2-hr_ssp370_bio01_2041-2070_V.2.1.tif"))
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read(paste0(data_storage_path,"Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 # 
 mountain_range <- hkh_boundary
 mountain_range_name <- mountain_range$Mntn_rn
@@ -154,8 +154,10 @@ clim_velocity_temp[is.infinite(clim_velocity_temp)] <- NA
 
 
 # resample to biodiv importance 
+# HKH grid (30 arc-seconds); the same grid as the composite index, which
+#   is made later from these layers
 template <- rast(
-  file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif")
+  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
 )
 
 # resample to biodiv importanct
@@ -231,19 +233,19 @@ suppl_plot <- plot(
 
 writeRaster(
   clim_velocity_temp_capped,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_capped_ssp37.tif",
+  file.path(data_storage_path, "Datasets/temp_velocity/clim_velocity_temp_capped_ssp37.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   clim_velocity_temp_res,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_res_ssp37.tif",
+  file.path(data_storage_path, "Datasets/temp_velocity/clim_velocity_temp_res_ssp37.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   velocity_temp_class,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/velocity_temp_tertiles_ssp37.tif",
+  file.path(data_storage_path, "Datasets/temp_velocity/velocity_temp_tertiles_ssp37.tif"),
   overwrite = TRUE
 )
 

@@ -22,7 +22,7 @@ library(stringr)
 #----------------------------------------------------------#
 
 # load RL and HKH list
-df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
+df <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/species_metadata/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
   select(orig_checklist_name,accepted_name)|>
   rename(sciname=orig_checklist_name)
 
@@ -299,7 +299,7 @@ missing_national_rl <- species |>
   arrange(coalesce(accepted_name, sciname))
 
 nrow(missing_national_rl)
-View(missing_national_rl)
+if (interactive()) View(missing_national_rl)
 
 
 #----------------------------------------------------------#

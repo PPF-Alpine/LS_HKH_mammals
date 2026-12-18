@@ -1,5 +1,8 @@
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 # read shps
-hkh_gmba <- sf::st_read(paste(data_storage_path,"Datasets/HKH_Boundary/HKH_GMBA_clip.shp", sep = "/"))
+hkh_gmba <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_GMBA_clip.shp"))
 
 hkh_gmba_mountains <- c("Himalaya",
                         "Hindu Kush",
@@ -10,7 +13,7 @@ hkh_gmba_mountains <- c("Himalaya",
 hkh_gmba_subset <- hkh_gmba|>
   filter(MapName%in%hkh_gmba_mountains)
 
-hkh_boundaries <- sf::st_read(paste(data_storage_path,"Datasets/HKH_Boundary/HKH_Boundary.shp", sep = "/"))
+hkh_boundaries <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 
 library(sf)

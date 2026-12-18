@@ -2,6 +2,10 @@ library(sf)
 library(dplyr)
 library(purrr)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 crs_hkh <- paste(
   "+proj=aeqd +lat_0=30 +lon_0=85",
   "+datum=WGS84 +units=m +no_defs"
@@ -16,7 +20,6 @@ pairwise_borders <- st_read(
     "Datasets/GADM/pairwise_borders_FINAL.shp"
   ))
 
-x11()
 plot(pairwise_borders)
 
 #---------------------------------------------#
@@ -80,7 +83,6 @@ border_segments <- map_dfr(
 
 # Inspect
 summary(border_segments$len_km)
-x11()
 plot(border_segments$geometry)
 
 #---------------------------------------------#
@@ -108,7 +110,6 @@ border_buffer_50 <- st_sf(
   )
 )
 
-x11()
 plot(border_buffer_10$geometry)
 
 #---------------------------------------------#

@@ -14,41 +14,31 @@ library(rlist)
 library(purrr)
 
 
-iucn_key <-"6U8o8k6YEKh8TaGDeNonEezQQyu9vMYLUCyd"
+# The IUCN Red List API key is read from the environment variable
+#   IUCN_REDLIST_KEY, set in a git-ignored .Renviron file
+#   (usethis::edit_r_environ("project")); never write it in a script
+iucn_key <- Sys.getenv("IUCN_REDLIST_KEY")
+
+if (!nzchar(iucn_key)) {
+  stop("Set IUCN_REDLIST_KEY in .Renviron (see the comment above).")
+}
 
 #----------------------------------------------------------#
 # Load data-----
 #----------------------------------------------------------#
 
 # load RL and HKH list
-df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
+df <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/species_metadata/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
   select(orig_checklist_name,accepted_name)
 
-
-#----------------------------------------------------------#
-#        get the species names in format
-#----------------------------------------------------------#
-
-# get dataframe with genus and species
-spp <- df |>
-  select(species) |>
-  # Separate into genus and species by space
-  separate(species, into = c("genus", "species"), sep = " ", remove = FALSE)|>
-  distinct()
-
-
-#sp_assessment_list <- rl_species_latest(genus = "Ovis", species = "ammon",key=iucn_key)
 
 #----------------------------------------------------------#
 #   get a dataframe with info of interest for all species 
 #----------------------------------------------------------#
 
-spp <- spp|>
-  select(genus,species)
-
-# Apply across all species
-assessment_threats_complete <- pmap_dfr(spp[, c("genus", "species")], get_and_clean_iucn_full)
-
+# Query the Red List with both the checklist name and the accepted name
+#   (an earlier version queried genus and species of a 'species' column,
+#   which the TAXONOMIES table does not have)
 ### use this one to check for synyms
 spp <- df |>
   dplyr::transmute(

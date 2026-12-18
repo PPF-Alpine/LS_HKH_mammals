@@ -7,14 +7,14 @@ library(units)
 library(plotly)
 
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # 0. load files  -----
 #----------------------------------------------------------#
 
 pa_stats <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_pa_stats.gpkg")
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_pa_stats.gpkg"))
 
 biodiv_min <- 0
 biodiv_max <- 0.8

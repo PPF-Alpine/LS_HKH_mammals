@@ -16,13 +16,13 @@ library(elevatr)
 #----------------------------------------------------------#
 # Load human footprint index (HFI) and land use change info --
 #----------------------------------------------------------#
-hfi <- rast(paste0(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-01-01.tif"))
+hfi <- rast(file.path(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-01-01.tif"))
 
 ## https://wcshumanfootprint.org/data-access 
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read("~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_Boundary.shp"))
 
 #----------------------------------------------------------#
 # crop and mask HFI and LUC to hkh  -
@@ -55,8 +55,10 @@ plot(hfi_hkh)
 
  
 # resample to 1km resolution 
+# HKH grid (30 arc-seconds); the same grid as the composite index, which
+#   is made later from these layers
 template <- rast(
-  file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif")
+  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
 )
 
 # resample to biodiv importanct
@@ -97,19 +99,19 @@ plot(hfi_hkh_rs_class)
 
 writeRaster(
   hfi_hkh,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh.tif",
+  file.path(data_storage_path, "Datasets/hfi/hfi_hkh.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   hfi_hkh_rs,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh_resample.tif",
+  file.path(data_storage_path, "Datasets/hfi/hfi_hkh_resample.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   hfi_hkh_rs_class,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh_tertiles.tif",
+  file.path(data_storage_path, "Datasets/hfi/hfi_hkh_tertiles.tif"),
   overwrite = TRUE
 )
 

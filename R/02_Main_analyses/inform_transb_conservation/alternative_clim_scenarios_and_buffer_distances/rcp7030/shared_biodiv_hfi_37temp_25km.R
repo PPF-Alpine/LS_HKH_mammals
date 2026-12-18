@@ -1,4 +1,8 @@
 library(sf)
+
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 #----------------------------------------------------------#
 # load rasters 
 #----------------------------------------------------------#
@@ -153,10 +157,10 @@ border_tertile_pct
 # save as xlsx
 #----------------------------------------------------------#
 
-writexl::write_xlsx(overall_border_overlap,paste0(data_storage_path,"Output/priority_indices/dataframes/rcp_37_biodiv_pressure_overlap_25km.xlsx"))
+writexl::write_xlsx(overall_border_overlap,file.path(data_storage_path, "Output/priority_indices/dataframes/rcp_37_biodiv_pressure_overlap_25km.xlsx"))
 
 
-writexl::write_xlsx(border_tertile_pct,paste0(data_storage_path,"Output/priority_indices/dataframes/rcp_37_border_tertile_pct_25km.xlsx"))
+writexl::write_xlsx(border_tertile_pct,file.path(data_storage_path, "Output/priority_indices/dataframes/rcp_37_border_tertile_pct_25km.xlsx"))
 
 
 

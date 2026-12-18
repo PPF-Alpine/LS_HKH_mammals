@@ -1,6 +1,10 @@
 library(dplyr)
 library(flextable)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 input_dir <- file.path(
   data_storage_path, "Output/priority_indices/dataframes"
 )
@@ -112,8 +116,8 @@ table_overlap_biodiv <- bind_rows(
 # save as xlsx
 #----------------------------------------------------------#
 
-writexl::write_xlsx(table_tertile_distr,paste0(data_storage_path,"MS_FIG_TABL/Tables/table_tertile_distr.xlsx"))
+writexl::write_xlsx(table_tertile_distr,file.path(data_storage_path, "MS_FIG_TABL/Tables/table_tertile_distr.xlsx"))
 
 
-writexl::write_xlsx(table_overlap_biodiv,paste0(data_storage_path,"MS_FIG_TABL/Tables/table_overlap_biodiv.xlsx"))
+writexl::write_xlsx(table_overlap_biodiv,file.path(data_storage_path, "MS_FIG_TABL/Tables/table_overlap_biodiv.xlsx"))
 

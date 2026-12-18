@@ -59,13 +59,15 @@ raster_files <- tibble(
   distinct(sciname, .keep_all = TRUE)
 
 
-species_names <- basename(raster_files) |>
-  tools::file_path_sans_ext() |>
-  stringr::str_remove("_elev_masked$")
+# species of the list without an aligned raster drop out of the matrix
+species_no_raster <- setdiff(species_list$species, raster_files$sciname)
 
-stopifnot(length(species_names) == ncol(comm_sparse))
-
-colnames(comm_sparse) <- species_names
+if (length(species_no_raster) > 0) {
+  warning(
+    length(species_no_raster), " species of the list have no aligned ",
+    "raster: ", stringr::str_c(species_no_raster, collapse = ", ")
+  )
+}
 
 #---------------------------------------------#
 # Create sparse matrix
