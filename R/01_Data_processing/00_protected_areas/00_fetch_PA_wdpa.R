@@ -22,8 +22,6 @@ source(here::here("R/00_Config_file.R"))
 hkh_countries <- c("AFG", "PAK", "IND", "NPL",
                    "BTN", "CHN", "MMR", "BGD")
 
-hkh_countries <- c("NPL")
-
 # Function to fetch WDPA data for one country
 fetch_wdpa_country <- function(country_iso) {
   message("Downloading WDPA data for: ", country_iso)
