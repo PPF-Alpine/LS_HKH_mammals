@@ -190,3 +190,109 @@ p_pa <- ggplot(
     strip.text = element_text(face = "bold"))
 
 p_pa
+
+
+#----------------------------------------------------------#
+# model comparison and checks
+#----------------------------------------------------------#
+
+# Does the model need each term? AIC of the mixed model without it,
+#   minus the AIC of the full model (glmmTMB fits by maximum likelihood,
+#   so the AIC are comparable). Negative: the simpler model is better.
+formula_full <-
+  cbind(n_protected, n_unprotected) ~
+  biodiversity + hfi * clim_velocity + (1 | seg_id)
+
+list_formulas <-
+  list(
+    full = formula_full,
+    no_interaction = stats::update(formula_full, . ~ . - hfi:clim_velocity),
+    no_biodiversity = stats::update(formula_full, . ~ . - biodiversity),
+    no_hfi = stats::update(formula_full, . ~ . - hfi - hfi:clim_velocity),
+    no_velocity = stats::update(
+      formula_full,
+      . ~ . - clim_velocity - hfi:clim_velocity
+    ),
+    null = stats::update(formula_full, . ~ 1 + (1 | seg_id))
+  )
+
+list_mod_glmm <-
+  purrr::map(
+    .x = list_formulas,
+    .f = ~ glmmTMB::glmmTMB(
+      formula = .x,
+      family = glmmTMB::betabinomial(link = "logit"),
+      data = data_counts
+    )
+  )
+
+table_aic <-
+  tibble::tibble(
+    model = names(list_formulas),
+    aic = purrr::map_dbl(.x = list_mod_glmm, .f = stats::AIC)
+  ) |>
+  dplyr::mutate(
+    delta_aic = aic - aic[model == "full"]
+  )
+
+table_aic
+
+# Model checks with {performance} (easystats), which simulates the
+#   residuals of a mixed model with {DHARMa}. The seed makes the
+#   simulations, and so the tests, the same in every run.
+set.seed(900723)
+
+# The standard checks in one figure: posterior predictive check,
+#   variance, collinearity, residuals and random effects
+performance::check_model(m_pa_glmm)
+
+# Uniform simulated residuals, no overdispersion (ratio near 1) and no
+#   singular fit
+performance::check_residuals(m_pa_glmm)
+performance::check_overdispersion(m_pa_glmm)
+performance::check_singularity(m_pa_glmm)
+
+# Variation explained by the tertiles alone (marginal R2) and together
+#   with the segments (conditional R2)
+performance::r2_nakagawa(m_pa_glmm)
+
+# Outliers, with DHARMa directly
+res_glmm <-
+  DHARMa::simulateResiduals(fittedModel = m_pa_glmm, n = 1000)
+
+DHARMa::testOutliers(res_glmm, type = "bootstrap")
+
+# Spatial autocorrelation between segments: the residuals summed per
+#   segment, tested against the centroids of the segments (in the order
+#   of the segment levels, which DHARMa uses)
+res_segment <-
+  DHARMa::recalculateResiduals(res_glmm, group = data_counts[["seg_id"]])
+
+vec_segments <-
+  levels(factor(data_counts[["seg_id"]]))
+
+mat_centroids <-
+  border_segments |>
+  sf::st_make_valid() |>
+  sf::st_centroid() |>
+  sf::st_coordinates()
+
+mat_centroids_used <-
+  mat_centroids[
+    match(vec_segments, as.character(border_segments[["seg_id"]])),
+  ]
+
+DHARMa::testSpatialAutocorrelation(
+  simulationOutput = res_segment,
+  x = mat_centroids_used[, "X"],
+  y = mat_centroids_used[, "Y"]
+)
+
+# The binomial version of the same model fails these checks: its
+#   residuals are far from uniform, and its AIC is much higher
+m_pa_glmm_binomial <-
+  stats::update(m_pa_glmm, family = stats::binomial(link = "logit"))
+
+performance::check_residuals(m_pa_glmm_binomial)
+
+stats::AIC(m_pa_glmm_binomial, m_pa_glmm)
