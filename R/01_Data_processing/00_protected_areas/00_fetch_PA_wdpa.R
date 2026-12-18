@@ -65,4 +65,9 @@ PA_metadata <- wdpa_hkh_clip |>
   sf::st_drop_geometry()
 
 
-sf::st_write(file.path(data_storage_path, "Datasets/HKH_boundary/pa_in_hkh.gpkg"))
+# save the clipped protected areas where 01_clean_PAs.R reads them
+sf::st_write(
+  wdpa_hkh_clip,
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/pa_in_hkh.gpkg"),
+  delete_dsn = TRUE
+)
