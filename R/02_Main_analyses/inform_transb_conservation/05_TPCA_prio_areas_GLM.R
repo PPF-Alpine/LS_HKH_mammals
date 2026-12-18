@@ -66,10 +66,14 @@ pca_raster <- terra::rasterize(
 pca_values <- terra::values(pca_raster, mat = FALSE)
 tertile_labels <- c("Low", "Medium", "High")
 
+# keep the border segment of each cell: extract() numbers the buffers in
+#   its ID column, and cells of one segment share their protection status
+#   (the random effect of the model below)
 border_pa_cells <- vals |>
   filter(if_all(c(biodiversity, hfi, clim_velocity), ~ .x %in% 1:3)) |>
   distinct(cell, .keep_all = TRUE) |>
   mutate(
+    seg_id = border_segments[["seg_id"]][ID],
     protected = pca_values[cell],
     across(
       c(biodiversity, hfi, clim_velocity),
