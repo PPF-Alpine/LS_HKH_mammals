@@ -15,7 +15,7 @@ library(rmdd)
 #----------------------------------------------------------#
 
 # load RL and HKH list
-df <- readxl::read_xlsx(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))
+df <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_ANALYSES.xlsx"))
 
 head(df)
 

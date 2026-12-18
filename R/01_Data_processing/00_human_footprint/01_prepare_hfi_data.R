@@ -16,7 +16,7 @@ library(elevatr)
 #----------------------------------------------------------#
 # Load human footprint index (HFI) and land use change info --
 #----------------------------------------------------------#
-hfi <- rast(paste0(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-01-01.tif"))
+hfi <- rast(file.path(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-01-01.tif"))
 
 ## https://wcshumanfootprint.org/data-access 
 

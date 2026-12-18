@@ -17,13 +17,13 @@ source(here::here("R/00_Config_file.R"))
 
 # rescale each metric from 0-1 and assign equal weight in composite biodiversity 
 
-# species_richness_total<-rast(paste0(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
-elev_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
-smallest_range <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
-smallest_range_log <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"))
-HKH_only <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
-uniqueness <- rast(paste0(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
-thr_ric <- rast(paste0(data_storage_path, "Output/biodiv_dimensions/global_threathened_species_richness.tif"))
+# species_richness_total<-rast(file.path(data_storage_path, "Output/biodiv_dimensions/total_species_richness.tif"))
+elev_range <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/elev_weighted.tif"))
+smallest_range <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/geo_weighted.tif"))
+smallest_range_log <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/log_geo_weighted.tif"))
+HKH_only <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/hkh_weighted.tif"))
+uniqueness <- rast(file.path(data_storage_path, "Output/uniqueness/r_lcbd_HKH_new.tif"))
+thr_ric <- rast(file.path(data_storage_path, "Output/biodiv_dimensions/global_threathened_species_richness.tif"))
 
 
 #---------------------------------------------#

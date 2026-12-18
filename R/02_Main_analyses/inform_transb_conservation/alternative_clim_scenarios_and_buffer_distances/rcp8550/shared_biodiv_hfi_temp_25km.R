@@ -156,10 +156,10 @@ border_tertile_pct
 # save as xlsx
 #----------------------------------------------------------#
 
-writexl::write_xlsx(overall_border_overlap,paste0(data_storage_path,"Output/priority_indices/dataframes/biodiv_pressure_overlap_25km.xlsx"))
+writexl::write_xlsx(overall_border_overlap,file.path(data_storage_path, "Output/priority_indices/dataframes/biodiv_pressure_overlap_25km.xlsx"))
 
 
-writexl::write_xlsx(border_tertile_pct,paste0(data_storage_path,"Output/priority_indices/dataframes/border_tertile_pct_25km.xlsx"))
+writexl::write_xlsx(border_tertile_pct,file.path(data_storage_path, "Output/priority_indices/dataframes/border_tertile_pct_25km.xlsx"))
 
 
 

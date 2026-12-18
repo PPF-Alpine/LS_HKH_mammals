@@ -14,14 +14,14 @@ library(terra)
 #----------------------------------------------------------#
 
 # temp
-annual_temp <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio1_1981-2010_V.2.1.tif"))
+annual_temp <- rast(file.path(data_storage_path, "Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_bio1_1981-2010_V.2.1.tif"))
 
 # this is averaged data for ssp85 2040-2070
-annual_temp_ssp26 <- rast(paste0(data_storage_path,"Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_mpi-esm1-2-hr_ssp126_bio01_2041-2070_V.2.1.tif"))
+annual_temp_ssp26 <- rast(file.path(data_storage_path, "Datasets/temp_velocity/Chelsa/averaged_climate_time_series/CHELSA_mpi-esm1-2-hr_ssp126_bio01_2041-2070_V.2.1.tif"))
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read(paste0(data_storage_path,"Datasets/HKH_boundary/HKH_boundary.shp"))
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
 # 
 mountain_range <- hkh_boundary
 mountain_range_name <- mountain_range$Mntn_rn

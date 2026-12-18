@@ -11,7 +11,7 @@ source(here::here("R/00_Config_file.R"))
 # 0. load files  -----
 #----------------------------------------------------------#
 
-pa <- sf::st_read(paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp"))
+pa <- sf::st_read(file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL.shp"))
 
 
 # Convert sf to terra vector
@@ -91,11 +91,11 @@ pa_stats <- pa |>
 # save pa stats  
 #----------------------------------------------------------#
 sf::st_write(pa_stats,
-             paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_pa_stats.shp"), append = FALSE)
+             file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_pas_wdpa_pa_stats.shp"), append = FALSE)
 
 # this is for all (including additional India and China PAs)
 pa_stats_2d <- sf::st_zm(pa_stats, drop = TRUE, what = "ZM")
 
 sf::st_write(pa_stats_2d,
-  paste0(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_pa_stats.gpkg"),
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/ALL_HKH_pas_wdpa_pa_stats.gpkg"),
   delete_dsn = TRUE)

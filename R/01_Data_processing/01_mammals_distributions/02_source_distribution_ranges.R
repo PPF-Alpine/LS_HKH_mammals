@@ -18,7 +18,7 @@ source(here::here("R/00_Config_file_HKH.R"))
 #----------------------------------------------------------#
 
 
-species_list <- readxl::read_excel(paste0(data_storage_path,"Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"))|>
+species_list <- readxl::read_excel(file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_clean.xlsx"))|>
   rename(sciname=species)
 
 #----------------------------------------------------------#
@@ -88,6 +88,6 @@ mammals_raw <- sf::st_as_sf(mammals_raw)
 #----------------------------------------------------------#
 sf::st_write(
   mammals_raw,
-  paste0(data_storage_path, "Datasets/species_list/MDD_downloads/mammals_raw.gpkg"),
+  file.path(data_storage_path, "Datasets/species_list/MDD_downloads/mammals_raw.gpkg"),
   layer = "hkh_mammals", delete_layer = TRUE)
 
