@@ -185,7 +185,7 @@ segment_summary
 # get a species in borders overview table 
 #----------------------------------------------------------#
 
-species_border_overview <- species_border |>
+species_border_overview <- presence_long |>
   group_by(species) |>
   summarise(
     border_overlap = any(presence %in% TRUE),
