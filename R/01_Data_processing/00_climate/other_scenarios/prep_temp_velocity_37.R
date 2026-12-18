@@ -154,8 +154,10 @@ clim_velocity_temp[is.infinite(clim_velocity_temp)] <- NA
 
 
 # resample to biodiv importance 
+# HKH grid (30 arc-seconds); the same grid as the composite index, which
+#   is made later from these layers
 template <- rast(
-  file.path(data_storage_path, "Output/biodiv_dimensions/biodiv_importance_equal_weighted.tif")
+  file.path(data_storage_path, "Datasets/DEM_HKH/DEM_HKH.tif")
 )
 
 # resample to biodiv importanct
