@@ -91,40 +91,65 @@ coverage_high_biodiv <- border_pa_cells |>
 
 coverage_high_biodiv
 
-# model protection across all border cells
-m_pa <- glm(
-  protected ~ biodiversity + hfi * clim_velocity,
-  family = binomial(link = "logit"),
-  data = border_pa_cells)
+# model protection across all border cells: a mixed model with a random
+#   intercept per border segment, because neighbouring cells share their
+#   protection status (a GLM on cells treats them as independent and gives
+#   far too small standard errors). All predictors are categorical, so the
+#   cells are summarised as counts of protected and unprotected cells per
+#   segment and tertile combination. The beta-binomial family allows the
+#   cells of one count, which lie next to each other, to be protected
+#   together.
+data_counts <- border_pa_cells |>
+  summarise(
+    n_protected = sum(protected),
+    n_unprotected = sum(1 - protected),
+    .by = c(seg_id, biodiversity, hfi, clim_velocity))
 
-summary(m_pa)
+m_pa_glmm <- glmmTMB::glmmTMB(
+  formula = cbind(n_protected, n_unprotected) ~
+    biodiversity + hfi * clim_velocity + (1 | seg_id),
+  family = glmmTMB::betabinomial(link = "logit"),
+  data = data_counts)
 
-# spatial dependence! neighbouring cellsa re not independent
+summary(m_pa_glmm)
 
-# Predictions for combinations of tertiles
-pred_pa <- expand.grid(
-  biodiversity = levels(border_pa_cells$biodiversity),
-  hfi = levels(border_pa_cells$hfi),
-  clim_velocity = levels(border_pa_cells$clim_velocity),
-  KEEP.OUT.ATTRS = FALSE) |>
+# odds ratios of the contrasts in the Results, with 95% CIs: high (and
+#   medium) versus low footprint at each velocity tertile, the same for
+#   velocity, and biodiversity (additive, so one odds ratio)
+table_or_hfi <- emmeans::emmeans(
+  object = m_pa_glmm,
+  specs = ~ hfi | clim_velocity) |>
+  emmeans::contrast(method = "trt.vs.ctrl", adjust = "none") |>
+  summary(infer = TRUE, type = "response")
+
+table_or_velocity <- emmeans::emmeans(
+  object = m_pa_glmm,
+  specs = ~ clim_velocity | hfi) |>
+  emmeans::contrast(method = "trt.vs.ctrl", adjust = "none") |>
+  summary(infer = TRUE, type = "response")
+
+table_or_biodiversity <- emmeans::emmeans(
+  object = m_pa_glmm,
+  specs = ~ biodiversity) |>
+  emmeans::contrast(method = "trt.vs.ctrl", adjust = "none") |>
+  summary(infer = TRUE, type = "response")
+
+table_or_hfi
+table_or_velocity
+table_or_biodiversity
+
+# Predicted share of protected cells for every tertile combination, with
+#   95% CIs computed on the logit scale and back-transformed; for a
+#   typical segment (random intercept 0)
+pred_pa <- emmeans::emmeans(
+  object = m_pa_glmm,
+  specs = ~ biodiversity + hfi + clim_velocity,
+  type = "response") |>
+  tibble::as_tibble() |>
   mutate(
-    across(
-      c(biodiversity, hfi, clim_velocity),
-      ~ factor(.x, levels = c("Low", "Medium", "High"))))
-
-# Calculate 95% confidence intervals 
-pred_logit <- predict(m_pa,
-  newdata = pred_pa,
-  type = "link",
-  se.fit = TRUE)
-
-z <- qnorm(0.975)
-
-pred_pa <- pred_pa |>
-  mutate(
-    pct_protected = 100 * plogis(pred_logit$fit),
-    lower = 100 * plogis(pred_logit$fit - z * pred_logit$se.fit),
-    upper = 100 * plogis(pred_logit$fit + z * pred_logit$se.fit))
+    pct_protected = 100 * prob,
+    lower = 100 * asymp.LCL,
+    upper = 100 * asymp.UCL)
 
 dodge <- position_dodge(width = 0.3)
 
