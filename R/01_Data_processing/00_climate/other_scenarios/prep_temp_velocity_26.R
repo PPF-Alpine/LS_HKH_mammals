@@ -231,19 +231,19 @@ suppl_plot <- plot(
 
 writeRaster(
   clim_velocity_temp_capped,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_capped_ssp26.tif",
+  file.path(data_storage_path, "Datasets/temp_velocity/clim_velocity_temp_capped_ssp26.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   clim_velocity_temp_res,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/clim_velocity_temp_res_ssp26.tif",
+  file.path(data_storage_path, "Datasets/temp_velocity/clim_velocity_temp_res_ssp26.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   velocity_temp_class,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/temp_velocity/velocity_temp_tertiles_ssp26.tif",
+  file.path(data_storage_path, "Datasets/temp_velocity/velocity_temp_tertiles_ssp26.tif"),
   overwrite = TRUE
 )
 

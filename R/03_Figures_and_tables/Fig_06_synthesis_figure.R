@@ -44,7 +44,7 @@ species_list_transb <- read.csv(
 
 # Read HKH boundary
 hkh_shape <- st_read(
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
+  file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
 
 
 # load border tertile rasters 
@@ -54,7 +54,7 @@ border_tertiles <- rast(
     "Output/synthesis/border_tertiles_map_buffer.tif"))
 
 pa_merge_tr_country <- sf::st_read(
-  "C:/Users/losch5089/OneDrive - University of Bergen/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp")
+  file.path(data_storage_path, "Datasets/protected_areas/PA_HKH/HKH_wdpa_clean_IND_CHN_FINAL_clean.shp"))
 
 pa_plot <- pa_merge_tr_country |>
   mutate(

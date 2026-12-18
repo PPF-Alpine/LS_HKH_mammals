@@ -22,7 +22,7 @@ hfi <- rast(file.path(data_storage_path, "Datasets/human_footprint/HFI/hii_2020-
 
 
 # source HKH boundary
-hkh_boundary <- sf::st_read("~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/HKH_boundary/HKH_boundary.shp")
+hkh_boundary <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_boundary/HKH_boundary.shp"))
 
 #----------------------------------------------------------#
 # crop and mask HFI and LUC to hkh  -
@@ -97,19 +97,19 @@ plot(hfi_hkh_rs_class)
 
 writeRaster(
   hfi_hkh,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh.tif",
+  file.path(data_storage_path, "Datasets/hfi/hfi_hkh.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   hfi_hkh_rs,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh_resample.tif",
+  file.path(data_storage_path, "Datasets/hfi/hfi_hkh_resample.tif"),
   overwrite = TRUE
 )
 
 writeRaster(
   hfi_hkh_rs_class,
-  "~/Desktop/Manuscripts/Ch_2_HKH_mammals/Datasets/hfi/hfi_hkh_tertiles.tif",
+  file.path(data_storage_path, "Datasets/hfi/hfi_hkh_tertiles.tif"),
   overwrite = TRUE
 )
 
