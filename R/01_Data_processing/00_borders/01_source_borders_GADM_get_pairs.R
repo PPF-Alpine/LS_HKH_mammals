@@ -151,7 +151,6 @@ pairwise_borders <- pairwise_borders |>
   arrange(border_part_id) |>
   mutate(border_part_id = row_number())
 
-x11()
 plot(pairwise_borders)
 
 #----------------------------------------------------------#

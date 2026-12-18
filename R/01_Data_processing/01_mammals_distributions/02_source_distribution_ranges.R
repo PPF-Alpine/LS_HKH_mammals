@@ -29,7 +29,6 @@ species_list <- readxl::read_excel(file.path(data_storage_path, "Datasets/specie
 target_sciname <- "Ursus arctos"
 mammal <- get_mdd_map(target_sciname)
 
-x11()
 plot(mammal)
 
 all_sciname <- unique(species_list$sciname)

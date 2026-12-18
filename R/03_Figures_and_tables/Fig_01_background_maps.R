@@ -16,7 +16,6 @@ hkh_plot <- ggplot(hkh) +
   geom_sf(fill = NA, colour = "grey", linewidth = 0.4) +
   theme_void()
 
-x11()
 plot(hkh_plot)
 
 ggsave(

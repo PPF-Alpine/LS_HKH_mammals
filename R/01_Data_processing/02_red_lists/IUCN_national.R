@@ -299,7 +299,7 @@ missing_national_rl <- species |>
   arrange(coalesce(accepted_name, sciname))
 
 nrow(missing_national_rl)
-View(missing_national_rl)
+if (interactive()) View(missing_national_rl)
 
 
 #----------------------------------------------------------#

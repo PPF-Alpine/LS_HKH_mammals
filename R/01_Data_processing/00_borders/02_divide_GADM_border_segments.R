@@ -20,7 +20,6 @@ pairwise_borders <- st_read(
     "Datasets/GADM/pairwise_borders_FINAL.shp"
   ))
 
-x11()
 plot(pairwise_borders)
 
 #---------------------------------------------#
@@ -84,7 +83,6 @@ border_segments <- map_dfr(
 
 # Inspect
 summary(border_segments$len_km)
-x11()
 plot(border_segments$geometry)
 
 #---------------------------------------------#
@@ -112,7 +110,6 @@ border_buffer_50 <- st_sf(
   )
 )
 
-x11()
 plot(border_buffer_10$geometry)
 
 #---------------------------------------------#
