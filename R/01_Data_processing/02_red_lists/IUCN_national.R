@@ -22,7 +22,7 @@ library(stringr)
 #----------------------------------------------------------#
 
 # load RL and HKH list
-df <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/HKH_mammal_list/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
+df <- readxl::read_xlsx(file.path(data_storage_path, "Datasets/species_list/species_metadata/species_list_HKH_mammals_TAXONOMIES.xlsx"))|>
   select(orig_checklist_name,accepted_name)|>
   rename(sciname=orig_checklist_name)
 
