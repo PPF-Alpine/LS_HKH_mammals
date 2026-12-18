@@ -1,5 +1,9 @@
 library(terra)
 library(Matrix)
+
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 out_matrix_dir <- file.path(
   data_storage_path,
   "Output/community_matrix"

@@ -1,3 +1,6 @@
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 # read shps
 hkh_gmba <- sf::st_read(file.path(data_storage_path, "Datasets/HKH_Boundary/HKH_GMBA_clip.shp"))
 

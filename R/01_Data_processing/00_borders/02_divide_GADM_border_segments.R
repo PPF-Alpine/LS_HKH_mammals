@@ -2,6 +2,10 @@ library(sf)
 library(dplyr)
 library(purrr)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 crs_hkh <- paste(
   "+proj=aeqd +lat_0=30 +lon_0=85",
   "+datum=WGS84 +units=m +no_defs"

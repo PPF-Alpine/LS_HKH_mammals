@@ -1,3 +1,6 @@
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
 
 # Table 3: Conservation concern and national Red List assessment coverage for transboundary mammals in the Hindu Kush Himalaya region
 

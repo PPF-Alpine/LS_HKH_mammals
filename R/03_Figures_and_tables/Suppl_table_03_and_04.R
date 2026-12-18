@@ -1,6 +1,10 @@
 library(dplyr)
 library(flextable)
 
+# Load configuration file (packages, functions, data_storage_path)
+source(here::here("R/00_Config_file.R"))
+
+
 input_dir <- file.path(
   data_storage_path, "Output/priority_indices/dataframes"
 )
