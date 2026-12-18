@@ -1,5 +1,5 @@
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # 0. load files  -----

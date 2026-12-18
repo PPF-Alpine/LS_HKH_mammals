@@ -6,7 +6,7 @@ library(dplyr)
 library(units)
 
 # Load configuration file
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # load files  -----

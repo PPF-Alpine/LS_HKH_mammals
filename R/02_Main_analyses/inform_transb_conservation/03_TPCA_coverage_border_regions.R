@@ -2,7 +2,7 @@ library(terra)
 library(sf)
 library(dplyr)
 
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #----------------------------------------------------------#
 # Load data

@@ -7,7 +7,7 @@ library(sf)
 library(dplyr)
 library(grid)
 
-source(here::here("R/00_Config_file_HKH.R"))
+source(here::here("R/00_Config_file.R"))
 
 #---------------------------------------------#
 # load raster files
